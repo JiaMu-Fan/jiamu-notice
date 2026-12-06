@@ -1,16 +1,7 @@
 {
   "version": 1,
-  "updated_at": "2026-12-06 22:37:06",
+  "updated_at": "2026-12-06 22:37:46",
   "items": [
-    {
-      "id": "f1796567826513",
-      "name": "自检-临时NFC",
-      "url": "https://render.alipay.com/p/s/ulink/qd?s=selfcheck",
-      "package": "com.eg.android.AlipayGphone",
-      "note": "自检用，测完删除",
-      "created_at": "2026-12-06 22:37:06",
-      "updated_at": "2026-12-06 22:37:06"
-    },
     {
       "id": "f1",
       "name": "嘉木校园总路线模拟",
