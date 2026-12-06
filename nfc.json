@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-06 22:12",
+  "items": [
+    {
+      "id": "f1",
+      "name": "嘉木校园总路线模拟",
+      "url": "https://render.alipay.com/p/s/ulink/qd?s=dc&scheme=alipay%3A%2F%2Fnfc%2Fapp%3Fid%3D20002153%26t%3Dsc04700o7h1f%26p%3Dn9LeEkPOgHCkTJo3yYykaLoe%2BxSV4pqYlMcQL8yn2QY%3D",
+      "package": "com.eg.android.AlipayGphone",
+      "note": "Alipay NFC jump",
+      "created_at": "2026-12-06 22:12",
+      "updated_at": "2026-12-06 22:12"
+    }
+  ]
+}
