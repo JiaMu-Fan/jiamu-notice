@@ -1,8 +1,17 @@
 {
   "version": 1,
-  "seq": 5,
-  "updated_at": "2026-12-07 15:51:56",
+  "seq": 6,
+  "updated_at": "2026-12-07 15:52:15",
   "notices": [
+    {
+      "id": "img-1796629937",
+      "title": "图片复检",
+      "message": "<img src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==\">",
+      "level": "info",
+      "pinned": false,
+      "published_at": "2026-12-07 15:52:15",
+      "expires_at": null
+    },
     {
       "id": "n1796567913176",
       "title": "公告",
