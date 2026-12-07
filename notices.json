@@ -11,15 +11,6 @@
       "pinned": true,
       "published_at": "2026-12-06 22:38:33",
       "expires_at": "2027-01-05"
-    },
-    {
-      "id": "n1796567730756",
-      "title": "你好",
-      "message": "你好",
-      "level": "info",
-      "pinned": false,
-      "published_at": "2026-12-06 22:35:30",
-      "expires_at": "2027-01-05"
     }
   ]
 }
