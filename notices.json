@@ -1,6 +1,16 @@
 {
   "version": 1,
-  "seq": 9,
-  "updated_at": "2026-12-07 16:29:30",
-  "notices": []
+  "seq": 10,
+  "updated_at": "2026-12-07 16:39:01",
+  "notices": [
+    {
+      "id": "n1796632741167",
+      "title": "你们好啊",
+      "message": "你们好 啊",
+      "level": "urgent",
+      "pinned": true,
+      "published_at": "2026-12-07 16:39:01",
+      "expires_at": "2027-01-06"
+    }
+  ]
 }
