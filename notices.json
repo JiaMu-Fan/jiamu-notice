@@ -2,15 +2,5 @@
   "version": 1,
   "seq": 6,
   "updated_at": "2026-12-07 15:52:15",
-  "notices": [
-    {
-      "id": "n1796567913176",
-      "title": "公告",
-      "message": "你好",
-      "level": "urgent",
-      "pinned": true,
-      "published_at": "2026-12-06 22:38:33",
-      "expires_at": "2027-01-05"
-    }
-  ]
+  "notices": []
 }
