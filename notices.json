@@ -4,15 +4,6 @@
   "updated_at": "2026-12-07 14:06:29",
   "notices": [
     {
-      "id": "del-1796623591",
-      "title": "待删测试",
-      "message": "这条用来验证删除",
-      "level": "info",
-      "pinned": false,
-      "published_at": "2026-12-07 14:06:29",
-      "expires_at": null
-    },
-    {
       "id": "n1796567913176",
       "title": "公告",
       "message": "你好",
