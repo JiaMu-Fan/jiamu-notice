@@ -1,8 +1,17 @@
 {
   "version": 1,
-  "seq": 12,
-  "updated_at": "2026-12-07 17:27:30",
+  "seq": 13,
+  "updated_at": "2026-12-07 17:53:27",
   "notices": [
+    {
+      "id": "n1796637207980",
+      "title": "你好",
+      "message": "121232",
+      "level": "urgent",
+      "pinned": false,
+      "published_at": "2026-12-07 17:53:27",
+      "expires_at": "2027-01-06"
+    },
     {
       "id": "n1796634532998",
       "title": "你好",
