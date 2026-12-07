@@ -4,15 +4,6 @@
   "updated_at": "2026-12-07 16:19:18",
   "notices": [
     {
-      "id": "imgtest1796632072",
-      "title": "图片测试",
-      "message": "<img src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAABQCAIAAAARP+ljAAAA1ElEQVR4nO3RAQkAIBDAwE9iXovawxQijIMLMNisfQib7wU8ZXCcwXEGxxkcZ3CcwXEGxxkcZ3CcwXEGxxkcZ3CcwXEGxxkcZ3CcwXEGxxkcZ3CcwXEGxxkcZ3CcwXEGxxkcZ3CcwXEGxxkcZ3CcwXEGxxkcZ3CcwXEGxxkcZ3CcwXEGxxkcZ3CcwXEGxxkcZ3CcwXEGxxkcZ3CcwXEGxxkcZ3CcwXEGxxkcZ3CcwXEGxxkcZ3CcwXEGxxkcZ3CcwXEGxxkcZ3CcwXEGxxkcZ3CcwXEXdsMqhDsGRjUAAAAASUVORK5CYII=\">\n这是一条图片测试公告",
-      "level": "info",
-      "pinned": false,
-      "published_at": "2026-12-07 16:27:52",
-      "expires_at": "2027-12-31"
-    },
-    {
       "id": "n1796631558855",
       "title": "嘉木校园",
       "message": "大家好 我这里是嘉木校园",
