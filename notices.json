@@ -1,6 +1,16 @@
 {
   "version": 1,
-  "seq": 6,
-  "updated_at": "2026-12-07 15:52:15",
-  "notices": []
+  "seq": 7,
+  "updated_at": "2026-12-07 16:19:18",
+  "notices": [
+    {
+      "id": "n1796631558855",
+      "title": "嘉木校园",
+      "message": "大家好 我这里是嘉木校园",
+      "level": "urgent",
+      "pinned": true,
+      "published_at": "2026-12-07 16:19:18",
+      "expires_at": "2027-01-06"
+    }
+  ]
 }
