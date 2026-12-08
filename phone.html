@@ -1,0 +1,1977 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1565C0">
+<meta name="format-detection" content="telephone=no">
+<title>嘉木校园 · 公告管理端</title>
+<style>
+  :root{
+    --brand:#1565C0; --brand-2:#1E88E5; --brand-deep:#0D47A1;
+    --ink:#152538; --ink-2:#3D5570; --muted:#6B829C;
+    --line:#DFE8F3; --line-soft:#EDF2F8;
+    --bg:#EEF3FA; --card:#FFFFFF;
+    --ok:#12855B; --ok-soft:#E6F5EE;
+    --warn:#B26A00; --warn-soft:#FFF4E2;
+    --err:#C0392B; --err-soft:#FDECEA;
+    --r-lg:16px; --r-md:12px; --r-sm:9px;
+    --sh:0 1px 2px rgba(16,38,63,.05),0 10px 26px -18px rgba(16,38,63,.35);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;color:var(--ink);background:var(--bg);
+    background-image:radial-gradient(1100px 460px at 12% -12%,#E4EFFB 0,rgba(228,239,251,0) 62%);
+    font:14.5px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- 顶栏 ---------- */
+  .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;
+    padding:11px 28px;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .logo{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto;
+    background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;
+    font-weight:700;font-size:17px;box-shadow:0 6px 14px -6px rgba(21,101,192,.8)}
+  .brand h1{margin:0;font-size:16px;font-weight:700;letter-spacing:.3px;white-space:nowrap}
+  .brand p{margin:1px 0 0;font-size:11.5px;color:var(--muted);letter-spacing:.3px;white-space:nowrap}
+  .top-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .conn{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);
+    background:#F1F5FA;border:1px solid var(--line);padding:6px 12px;border-radius:999px;white-space:nowrap}
+  .conn:before{content:"";width:7px;height:7px;border-radius:50%;background:#B9C9DA}
+  .conn.on{color:var(--ok);background:var(--ok-soft);border-color:#C7EBD9}
+  .conn.on:before{background:var(--ok);box-shadow:0 0 0 3px rgba(18,133,91,.14)}
+  .conn.bad{color:var(--err);background:var(--err-soft);border-color:#F6D3CE}
+  .conn.bad:before{background:var(--err)}
+
+  /* ---------- 骨架 ---------- */
+  .shell{max-width:1400px;margin:0 auto;padding:22px 28px 34px;
+    display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}
+  .side{position:sticky;top:78px;display:flex;flex-direction:column;gap:14px}
+  .work{display:flex;flex-direction:column;gap:18px;min-width:0}
+  .work-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:stretch}
+
+  /* ---------- 卡片 ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);
+    box-shadow:var(--sh);overflow:hidden}
+  .card-head{display:flex;align-items:center;gap:12px;padding:14px 18px;
+    border-bottom:1px solid var(--line-soft);background:linear-gradient(180deg,#FCFEFF,#F8FBFF)}
+  .card-head h2{margin:0;font-size:14.5px;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+  .card-head h2:before{content:"";display:inline-block;width:3px;height:14px;border-radius:2px;
+    background:linear-gradient(var(--brand),var(--brand-2));margin-right:9px;vertical-align:-2px}
+  .card-sub{margin:0;font-size:11.8px;color:var(--muted)}
+  .card-body{padding:18px;display:flex;flex-direction:column;gap:15px}
+  .card-foot{display:flex;align-items:center;gap:10px;padding:13px 18px;
+    border-top:1px solid var(--line-soft);background:#FBFDFF}
+  .card-foot.col{flex-direction:column;align-items:stretch}
+  .foot-hint{font-size:12px;color:var(--muted);margin-right:auto}
+  .foot-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .req-note{margin-left:auto;font-size:11.5px;color:var(--muted)}
+  .req-note i{color:var(--err);font-style:normal}
+
+  /* ---------- 表单 ---------- */
+  .field{display:flex;flex-direction:column;gap:7px;margin-bottom:0;min-width:0}
+  .field:last-child{margin-bottom:0}
+  .field>label{font-size:12.5px;font-weight:600;color:var(--ink-2);display:flex;align-items:center;gap:6px}
+  .field>label i{color:var(--err);font-style:normal;font-weight:400}
+  .field-hint{margin:0;font-size:11.8px;line-height:1.55;color:var(--muted)}
+  .cfg-note{margin:0;padding:9px 11px;border-radius:10px;background:#F2F7FD;border:1px solid #DCE8F6;
+    color:#41618A;font-size:12px;line-height:1.7}
+  .cfg-note b{color:var(--brand);font-weight:600}
+  input.locked,input[readonly]{background:#F6F9FD;color:#54687E;cursor:default;
+    border-color:#E4EDF7;box-shadow:none}
+  input.locked:focus,input[readonly]:focus{border-color:#E4EDF7;box-shadow:none}
+  .field-hint b{color:var(--brand);font-weight:600}
+  .field-hint code{font-size:11px;background:#F1F5FA;border:1px solid var(--line);
+    border-radius:5px;padding:0 4px;color:#4C6B8A}
+  .tag-opt{font-size:10.5px;font-weight:500;color:var(--muted);background:#F1F5FA;
+    border:1px solid var(--line);border-radius:999px;padding:1px 7px}
+
+  input,textarea,select{width:100%;font:inherit;color:var(--ink);background:#FBFDFF;
+    border:1.5px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;
+    transition:border-color .15s,box-shadow .15s,background .15s}
+  input::placeholder,textarea::placeholder{color:#A8B9CB}
+  input:focus,textarea:focus,select:focus{outline:0;border-color:var(--brand);
+    background:#fff;box-shadow:0 0 0 3px rgba(21,101,192,.12)}
+  textarea{resize:vertical;min-height:208px;line-height:1.7}
+  select{appearance:none;-webkit-appearance:none;padding-right:30px;
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236B829C'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 11px center;background-size:10px}
+
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .img-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+  .meta-grid{display:grid;grid-template-columns:auto 118px minmax(120px,1fr);gap:20px;align-items:start}
+  .meta-grid .field{margin-bottom:0}
+
+  .pw{position:relative}
+  .pw input{padding-right:60px}
+  .eye{position:absolute;right:5px;top:50%;transform:translateY(-50%);border:0;background:transparent;
+    color:var(--muted);font:inherit;font-size:11.5px;padding:5px 8px;border-radius:6px;cursor:pointer}
+  .eye:hover{background:#EFF5FC;color:var(--brand)}
+
+  /* ---------- 按钮 ---------- */
+  .btn{font:inherit;font-weight:600;font-size:13.5px;border:1.5px solid transparent;
+    border-radius:var(--r-sm);padding:9px 16px;cursor:pointer;white-space:nowrap;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    transition:background .15s,border-color .15s,color .15s,filter .15s,transform .05s}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;
+    box-shadow:0 8px 18px -10px rgba(21,101,192,.9)}
+  .btn.primary:hover{filter:brightness(1.05)}
+  .btn.primary:disabled{background:#B9CCE4;box-shadow:none;cursor:not-allowed;transform:none;filter:none}
+  .btn.ghost{background:#fff;color:var(--brand);border-color:#CFE0F5}
+  .btn.ghost:hover{background:#F4F9FF;border-color:#B4D2F2}
+  .btn.danger-ghost{color:#93A6BA;border-color:var(--line);font-weight:500}
+  .btn.danger-ghost:hover{color:var(--err);border-color:#F0C9C3;background:#FEF7F6}
+  .btn.block{width:100%}
+  .btn.tiny{padding:5px 11px;font-size:12px;border-radius:8px;font-weight:500}
+
+  /* ---------- 分段控件 / 开关 ---------- */
+  .seg{display:inline-flex;background:#F1F6FC;border:1px solid var(--line);border-radius:9px;padding:3px}
+  .seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;
+    padding:6px 14px;border-radius:7px;cursor:pointer;transition:.15s}
+  .seg button:hover{color:var(--brand)}
+  .seg button.on{background:#fff;color:var(--brand);font-weight:650;
+    box-shadow:0 1px 3px rgba(16,38,63,.14)}
+  .seg button.on[data-val="important"]{color:var(--warn)}
+  .seg button.on[data-val="urgent"]{color:var(--err)}
+
+  .switch{position:relative;display:inline-flex;align-items:center;gap:9px;cursor:pointer;height:40px;user-select:none}
+  .switch input{position:absolute;left:0;top:50%;width:1px;height:1px;opacity:0;pointer-events:none;margin:0}
+  .switch .track{width:40px;height:22px;border-radius:999px;background:#D9E4F0;
+    position:relative;transition:.18s;flex:0 0 auto}
+  .switch .track:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;
+    border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:.18s}
+  .switch input:checked+.track{background:var(--brand)}
+  .switch input:checked+.track:after{transform:translateX(18px)}
+  .switch .sw-lab{font-size:12.5px;color:var(--muted)}
+
+  /* ---------- 手机预览 ---------- */
+  .preview-card{display:flex;flex-direction:column}
+  .preview-body{display:flex;flex:1;justify-content:center;align-items:center;padding:18px;
+    background:linear-gradient(180deg,#F7FAFE,#EEF5FC)}
+  .dialog .empty{color:#9BB0C7;line-height:1.9}
+  .phone{width:100%;max-width:306px;background:#0F1B2D;border-radius:26px;padding:7px;
+    box-shadow:0 18px 40px -24px rgba(16,38,63,.75)}
+  .phone-top{display:flex;justify-content:space-between;align-items:center;
+    padding:6px 13px 5px;color:#A6BACF;font-size:10.5px;letter-spacing:.4px}
+  .phone-dots{letter-spacing:2px;font-size:8px}
+  .phone-screen{background:#F4F8FD;border-radius:19px;overflow:auto;height:396px;
+    display:flex;flex-direction:column;scrollbar-width:thin}
+  .app-hint{padding:8px 13px;font-size:10.5px;color:#8AA0B8;background:#fff;
+    border-bottom:1px solid #E9F0F8}
+  .dialog{margin:15px 12px 16px;background:#fff;border-radius:12px;overflow:hidden;
+    box-shadow:0 8px 20px -14px rgba(16,38,63,.5)}
+  .dialog .hd{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;
+    font-weight:700;font-size:13.5px;padding:11px 14px;letter-spacing:.2px}
+  .dialog>*:not(.hd){padding:12px 14px;font-size:12.5px;line-height:1.7;color:#33475F}
+  .dialog img{max-width:100%;border-radius:8px;margin:6px 0;display:block}
+  .dialog p{margin:0 0 6px}
+  .phone-home{height:16px;display:flex;align-items:center;justify-content:center}
+  .phone-home:after{content:"";width:86px;height:4px;border-radius:999px;background:#3E5670}
+
+  /* ---------- Tab / 列表 ---------- */
+  .tabs{margin-left:auto;display:inline-flex;gap:2px;background:#F1F6FC;
+    border:1px solid var(--line);border-radius:9px;padding:3px}
+  .tab{border:0;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;
+    padding:5px 12px;border-radius:7px;cursor:pointer;transition:.15s}
+  .tab:hover{color:var(--brand)}
+  .tab.on{background:#fff;color:var(--brand);font-weight:600;
+    box-shadow:0 1px 3px rgba(16,38,63,.12)}
+  .hide{display:none!important}
+
+  .list{display:flex;flex-direction:column;gap:10px;min-height:64px}
+  .notice{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;
+    transition:border-color .15s,box-shadow .15s}
+  .notice:hover{border-color:#C6DBF2;box-shadow:0 4px 14px -10px rgba(16,38,63,.5)}
+  .notice{position:relative}
+  .notice-foot{display:flex;justify-content:flex-end;margin-top:8px}
+  .no-write .notice-foot{display:none}
+  .edit-notice{margin-right:8px;border:0;background:#EAF2FB;color:#1565C0;font-size:12px;padding:3px 10px;border-radius:6px;cursor:pointer}
+  .edit-notice:hover{background:#D8E8FA}
+  .del-notice{padding:4px 10px;font-size:11.5px;line-height:1.4;border:1px solid #E6C9C9;
+    border-radius:8px;background:#fff;color:#B43636;cursor:pointer;font-family:inherit}
+  .del-notice:hover{background:#FDF3F3;border-color:#D9AFAF}
+  .del-notice[disabled]{opacity:.55;cursor:default}
+  .notice .t{display:flex;align-items:center;flex-wrap:wrap;gap:7px;
+    font-size:14px;font-weight:650;color:var(--ink);line-height:1.45}
+  .notice .m{margin-top:6px;font-size:12.8px;line-height:1.65;color:var(--ink-2);
+    white-space:pre-wrap;max-height:80px;overflow:auto}
+  .notice .meta{margin-top:8px;font-size:11.5px;color:var(--muted);
+    font-variant-numeric:tabular-nums;display:flex;gap:8px;flex-wrap:wrap}
+  .badge{display:inline-flex;align-items:center;font-size:11px;font-weight:600;
+    padding:1.5px 8px;border-radius:999px;background:#EDF3FA;color:#5D7C9C;
+    border:1px solid #E1EAF4;white-space:nowrap}
+  .badge.latest{background:var(--ok-soft);color:var(--ok);border-color:#C9EBD9}
+  .badge.pin{background:#E8F1FC;color:var(--brand);border-color:#CFE2F8}
+  .badge.important{background:var(--warn-soft);color:var(--warn);border-color:#F7E1BE}
+  .badge.urgent{background:var(--err-soft);color:var(--err);border-color:#F6D3CE}
+
+  .empty{color:#9BB0C7;font-size:12.8px}
+  .empty-state{padding:26px 12px;text-align:center;color:#9BB0C7;font-size:12.8px;
+    line-height:1.8;border:1.5px dashed #DDE7F2;border-radius:12px;background:#FBFDFF}
+  .empty-state span{font-size:11.8px}
+
+  /* ---------- 日志 ---------- */
+  .log{background:#0E1B2C;color:#C7D6E8;border-radius:var(--r-md);padding:12px 14px;
+    height:186px;overflow:auto;font:12.2px/1.75 ui-monospace,SFMono-Regular,Consolas,monospace;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+  .log div{white-space:pre-wrap;word-break:break-word}
+  .log .l-ok{color:#5CD49B}
+  .log .l-err{color:#FF8E82}
+  .log .l-dim{color:#7E93AD}
+
+  /* ---------- 侧栏提示 ---------- */
+  .tips{background:linear-gradient(160deg,#103C69,var(--brand));color:#D9E8FA;
+    border-radius:var(--r-lg);padding:16px 18px;box-shadow:0 14px 30px -22px rgba(13,71,161,.95)}
+  .tips h3{margin:0 0 9px;font-size:12.8px;color:#fff;letter-spacing:.4px;font-weight:650}
+  .tips ol{margin:0 0 12px;padding-left:17px;font-size:12px;line-height:1.85;color:#C8DDF5}
+  .tips a{color:#fff;font-size:12px;text-decoration:none;
+    border-bottom:1px dashed rgba(255,255,255,.45);display:inline-block;max-width:100%;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tips a:hover{border-bottom-style:solid}
+
+  .foot{max-width:1400px;margin:0 auto;padding:0 28px 26px;color:#8FA5BC;font-size:11.5px;
+    display:flex;gap:14px;flex-wrap:wrap}
+
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+    clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+  /* ---------- 图片上传 ---------- */
+  .image-tools{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:8px;align-items:center}
+  .image-tools .url-input{flex:1 1 200px;min-width:0}
+  .drop{margin-top:8px;border:1px dashed var(--line);border-radius:10px;padding:9px 12px;
+    background:#FBFDFF;color:#8FA4BB;font-size:12px;line-height:1.55;text-align:center;transition:.15s}
+  .drop.on{border-style:solid;border-color:var(--brand-2);background:#F0F7FE;color:var(--brand)}
+  .file-pick{display:block;width:100%;padding:13px 14px;border:1px dashed #C3D7EC;border-radius:12px;
+    background:#F8FBFF;font-size:13px;color:#5B7189;cursor:pointer;transition:background .15s,border-color .15s}
+  .file-pick:hover{background:#F1F8FF;border-color:#8FBEEA}
+  .file-pick::file-selector-button{margin-right:12px;padding:8px 18px;border:0;border-radius:9px;
+    background:linear-gradient(180deg,#2E8BE6,#1565C0);color:#fff;font-size:13px;font-weight:700;cursor:pointer;
+    box-shadow:0 2px 6px rgba(21,101,192,.28);font-family:inherit}
+  .file-pick::file-selector-button:hover{background:linear-gradient(180deg,#3A96EE,#1769C4)}
+  .image-tools{display:flex;flex-wrap:nowrap;gap:8px;align-items:center}
+  .image-tools .file-pick{flex:0 1 250px;width:auto;min-width:0;margin:0}
+  .image-tools .url-input{flex:1 1 auto;width:auto;min-width:60px}
+  .image-tools .btn{flex:0 0 auto;white-space:nowrap}
+  @media (max-width:760px){ .image-tools{flex-wrap:wrap} .image-tools .file-pick{flex:1 1 100%} }
+  .prog{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12.5px;color:#5B7189}
+  .prog[hidden]{display:none}
+  .prog .bar{position:relative;flex:1;height:7px;border-radius:99px;background:#E6EFF9;overflow:hidden}
+  .prog .bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;
+    background:linear-gradient(90deg,#4FA3F0,#1565C0);transition:width .18s ease}
+  .thumb{cursor:zoom-in}
+  .thumb .rot{position:absolute;top:2px;left:2px;width:18px;height:18px;padding:0;border:0;border-radius:6px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;line-height:18px;cursor:pointer}
+  .thumb .rot:hover{background:#1565C0}
+  .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+  .thumbs:empty{display:none}
+  .thumb{position:relative;width:72px;height:72px;border-radius:10px;overflow:hidden;
+    border:1px solid var(--line);background:#F4F8FC}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb i{position:absolute;left:0;right:0;bottom:0;height:16px;line-height:16px;text-align:center;
+    font-style:normal;font-size:10px;color:#fff;background:rgba(13,32,54,.6)}
+  .thumb button{position:absolute;top:2px;right:2px;width:18px;height:18px;padding:0;border:0;
+    border-radius:9px;background:rgba(13,32,54,.72);color:#fff;font-size:12px;line-height:18px;
+    cursor:pointer;font-family:inherit}
+  .thumb.busy img{opacity:.45}
+  .phone-screen img{max-width:100%;height:auto;border-radius:8px;display:block;margin:6px 0}
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width:1180px){
+    .shell{grid-template-columns:1fr}
+    .side{position:static}
+    .work-grid{grid-template-columns:1fr}
+    .meta-grid{grid-template-columns:auto 118px minmax(120px,1fr)}
+  }
+  @media (max-width:760px){
+    .file-pick{padding:14px 12px;font-size:14px}
+    .file-pick::file-selector-button{padding:9px 14px;font-size:14px;margin-right:10px}
+    html,body{-webkit-text-size-adjust:100%;touch-action:manipulation}
+    body{padding-bottom:env(safe-area-inset-bottom)}
+    .topbar{padding:10px 14px;gap:10px}
+    .brand p{display:none}
+    .brand h1{font-size:15px}
+    .shell{display:block;padding:12px 12px 16px}
+    .side{margin-bottom:12px}
+    .work-grid{display:block;margin-bottom:12px}
+    .preview-card{display:none}
+    .card{border-radius:14px}
+    .card-body{padding:14px;gap:14px}
+    .card-head{padding:12px 14px}
+    .card-head h2{font-size:14px}
+    .two{grid-template-columns:1fr}
+    .meta-grid{grid-template-columns:1fr 1fr;gap:12px}
+    .foot{padding:0 14px 18px;gap:8px;font-size:11px}
+    input,select,textarea{font-size:16px}
+    .btn{min-height:44px;padding:0 18px;font-size:14px}
+    .seg button{min-height:40px;padding:0 12px;flex:1}
+    .image-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .image-tools .url-input{grid-column:1 / -1}
+    #btnInsertImg{grid-column:1 / -1}
+    .image-tools .btn{width:100%}
+    .tabs{width:100%}
+    .tab{flex:1;text-align:center;min-height:36px}
+    .log{height:150px;font-size:11.5px}
+    .notice .m{font-size:13px}
+    .card-foot{position:sticky;bottom:0;z-index:5;background:rgba(255,255,255,.97);
+      border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+      border-radius:0 0 14px 14px;gap:8px}
+    .card-foot.col{position:static;border-top:0;padding:14px;border-radius:0 0 14px 14px}
+    .foot-hint{display:none}
+    .card-foot .btn{flex:1}
+    .modal{padding:14px}
+    .modal-card{max-width:100%;border-radius:14px}
+    .modal-foot{padding:12px 14px}
+    .modal-foot .btn{flex:1}
+    .thumb{width:74px;height:74px}
+  }
+
+  /* ---------- 发布确认 ---------- */
+  .nfc-off{pointer-events:none;position:relative;margin-top:12px;border-radius:12px;background:#F2F7FD;border:1px dashed #CBDCEE;
+   ;border-radius:16px;background:rgba(248,251,255,.74);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:7px;text-align:center;padding:26px;cursor:pointer;z-index:5}
+  .nfc-off strong{font-size:14.5px;color:#3A536B}
+  .nfc-off span{font-size:12.5px;color:#7C93AA;max-width:430px;line-height:1.75}
+  .is-off{opacity:.55}
+  .toast{position:fixed;left:50%;top:16px;z-index:90;display:flex;align-items:center;gap:9px;
+    max-width:min(92vw,560px);padding:13px 17px;border-radius:13px;background:#0F5B3A;color:#fff;
+    font-size:13.5px;font-weight:600;line-height:1.5;box-shadow:0 14px 36px rgba(6,40,26,.34);
+    opacity:0;pointer-events:none;transform:translate(-50%,-14px);
+    transition:opacity .2s ease,transform .2s ease}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .toast.bad{background:#8C2020;box-shadow:0 14px 36px rgba(60,10,10,.34)}
+  .modal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+    padding:24px;background:rgba(12,27,45,.44)}
+  .modal[hidden]{display:none}
+  .modal-card{width:100%;max-width:440px;background:#fff;border-radius:16px;overflow:hidden;
+    box-shadow:0 32px 64px -26px rgba(9,26,45,.6);animation:pop .16s ease-out}
+  @keyframes pop{from{transform:translateY(10px) scale(.98);opacity:.5}to{transform:none;opacity:1}}
+  .modal-hd{display:flex;align-items:center;gap:9px;padding:15px 20px;
+    border-bottom:1px solid var(--line-soft);background:linear-gradient(180deg,#F7FAFE,#fff)}
+  .modal-hd h3{margin:0;font-size:14.5px;font-weight:700;color:var(--ink)}
+  .modal-body{padding:16px 20px;display:flex;flex-direction:column;gap:11px}
+  .modal-title{font-size:14px;font-weight:650;color:var(--ink);line-height:1.55;word-break:break-word}
+  .modal-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .modal-body p{margin:0;font-size:12.3px;line-height:1.7;color:var(--muted)}
+  .modal-body p b{color:var(--ink-2);font-weight:600}
+  .modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:13px 20px;
+    border-top:1px solid var(--line-soft);background:#FBFDFF}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">嘉</span>
+    <div>
+      <h1>公告管理端</h1>
+      <p>嘉木校园 · 内容发布</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span id="conn" class="conn">未连接</span>
+  </div>
+</header>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="shell">
+  <!-- ============ 左侧：数据源 ============ -->
+  <aside class="side">
+    <section class="card">
+      <div class="card-head">
+        <h2>数据源</h2>
+        <span class="req-note">GitHub 仓库</span>
+      </div>
+      <div class="card-body">
+        <p class="cfg-note" id="cfgNote">仓库 / 分支 / 文件路径已<b>锁定</b>，不可修改；令牌由同目录 <b>token.txt</b> 自动载入，不用手填。</p>
+        <div class="field">
+          <label for="repo">公告仓库 <i>*</i></label>
+          <input id="repo" class="locked" value="JiaMu-Fan/jiamu-notice" readonly>
+          <p class="field-hint">必须是<b>公开</b>仓库：App 不带令牌，只能读公开内容。</p>
+        </div>
+
+        <div class="two">
+          <div class="field">
+            <label for="branch">分支</label>
+            <input id="branch" class="locked" value="main" readonly>
+          </div>
+          <div class="field">
+            <label for="file">文件路径</label>
+            <input id="file" class="locked" value="notices.json" readonly>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="token">GitHub 令牌 <span class="tag-opt">只需填一次</span></label>
+          <div class="pw">
+            <input id="token" type="password" class="locked" placeholder="由 token.txt 自动载入" readonly>
+            <button id="btnEye" class="eye" type="button">显示</button>
+          </div>
+          <p class="field-hint">classic 令牌，权限 <b>public_repo</b>；只存在本机浏览器与 token.txt。</p>
+        </div>
+      </div>
+      <div class="card-foot col">
+        <button id="btnTest" class="btn primary block">测试连接</button>
+        <div class="foot-row" style="margin-top:10px">
+          <button id="btnRead" class="btn ghost">读取现有公告</button>
+          <button id="btnClear" class="btn ghost">重新读取令牌</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="tips">
+      <h3>三步发布</h3>
+      <ol>
+        <li>确认仓库（已预填）</li>
+        <li>token.txt 放好令牌 → 测试连接</li>
+        <li>写标题正文 → 发布公告</li>
+      </ol>
+      <a id="repoLink" href="https://github.com/JiaMu-Fan/jiamu-notice" target="_blank" rel="noreferrer">打开仓库 ↗</a>
+    </div>
+  </aside>
+
+  <!-- ============ 右侧：工作区 ============ -->
+  <main class="work">
+
+    <div class="work-grid">
+      <!-- 编辑器 -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>发布公告</h2>
+            <p class="card-sub">会同时写入 notices.json 与 Release，App 冷启动即弹（App 读的是 Release）</p>
+          </div>
+          <span class="req-note"><i>*</i> 必填</span>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <label for="fTitle">标题 <i>*</i></label>
+            <input id="fTitle" placeholder="例如：关于地图白屏问题的说明">
+          </div>
+
+          <div class="field">
+            <label for="fMessage">正文 <i>*</i></label>
+            <textarea id="fMessage" placeholder="支持换行；要插图就点下面「选择文件」，图片会压缩后直接插进正文。"></textarea>
+            <p class="field-hint" id="msgFitHint">弹窗可见约 13 行：当前约 0 行</p>
+            <p class="field-hint">支持 <code>&lt;b&gt;</code> <code>&lt;h3&gt;</code> <code>&lt;img&gt;</code> 标签，App 弹窗按原样渲染。</p>
+          </div>
+
+          <div class="field">
+            <label>插图</label>
+            <div class="image-tools">
+              <input type="file" id="filePick" accept="image/*" multiple title="选择图片：电脑选文件，手机会让你选相机或相册" onchange="window.__jiamuImgChange && window.__jiamuImgChange(this)"
+                 class="file-pick">
+
+              <input id="fImgUrl" class="url-input" placeholder="直链 https://…">
+              <button id="btnInsertImg" class="btn ghost" type="button">插入直链</button>
+            </div>
+            <div class="drop" id="dropZone">把图片拖到这里，或复制截图后在正文里 Ctrl+V 粘贴 · JPG/PNG/GIF/WebP，单张 ≤ 8MB</div>
+            <div class="prog" id="imgProg" hidden><span id="imgProgTxt">处理中…</span><div class="bar"><i id="imgProgBar"></i></div></div>
+            <div class="thumbs" id="thumbs"></div>
+            <p class="field-hint">上传的图片提交到仓库 <code>img/</code> 目录并自动插入 <code>&lt;img&gt;</code> 标签；手机相册、相机、文件管理器都走同一套。</p>
+          </div>
+          
+
+          <div class="meta-grid">
+            <div class="field">
+              <label>级别</label>
+              <div class="seg" id="segLevel">
+                <button type="button" data-val="info" class="on">普通</button>
+                <button type="button" data-val="important">重要</button>
+                <button type="button" data-val="urgent">紧急</button>
+              </div>
+              <select id="fLevel" class="sr-only" tabindex="-1" aria-hidden="true">
+                <option value="info">普通</option>
+                <option value="important">重要</option>
+                <option value="urgent">紧急</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="fDays">有效期（天）</label>
+              <input id="fDays" value="30" inputmode="numeric">
+            </div>
+
+            <div class="field">
+              <label>置顶</label>
+              <label class="switch">
+                <input type="checkbox" id="pinSw">
+                <span class="track"></span>
+                <span class="sw-lab">首页优先展示</span>
+              </label>
+              <select id="fPin" class="sr-only" tabindex="-1" aria-hidden="true">
+                <option value="0">否</option>
+                <option value="1">是</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="card-foot">
+          <span class="foot-hint">发布前可先「本地预览」核对排版</span>
+          <button id="btnPreview" class="btn ghost">本地预览</button>
+          <button id="btnPublish" class="btn primary">发布公告</button>
+        </div>
+      </section>
+
+      <!-- 预览 -->
+      <section class="card preview-card">
+        <div class="card-head">
+          <h2>手机端预览</h2>
+          <span class="card-sub" style="margin-left:auto">与 App 弹窗一致</span>
+        </div>
+        <div class="card-body preview-body">
+          <div class="phone">
+            <div class="phone-top"><span>9:41</span><span class="phone-dots">●●●</span></div>
+            <div class="phone-screen">
+              <div class="app-hint">嘉木校园</div>
+              <div id="preview" class="dialog">
+                <div class="empty">点「本地预览」<br>看手机端效果</div>
+              </div>
+            </div>
+            <div class="phone-home"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 共享 NFC -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>共享 NFC</h2>
+          <p class="card-sub">写进仓库 nfc.json，App 里「下载共享 NFC」直接读这份列表</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="two">
+          <div class="field">
+            <label for="nfName">名称 <i>*</i></label>
+            <input id="nfName" placeholder="例如：嘉木校园总路线模拟">
+          </div>
+          <div class="field">
+            <label for="nfPkg">目标应用包名 <i>*</i></label>
+            <input id="nfPkg" placeholder="例如：com.eg.android.AlipayGphone">
+          </div>
+        </div>
+        <div class="field">
+          <label for="nfUrl">跳转链接 URL <i>*</i></label>
+          <input id="nfUrl" placeholder="https://render.alipay.com/p/s/ulink/qd?s=…">
+        </div>
+        <div class="field">
+          <label for="nfNote">备注（可选）</label>
+          <input id="nfNote" placeholder="给使用者看的一句话说明">
+        </div>
+        <div class="card-foot">
+          <span class="foot-hint" id="nfHint">尚未读取仓库里的 nfc.json</span>
+          <button id="btnLoadNfc" class="btn ghost" type="button">读取列表</button>
+          <button id="btnAddNfc" class="btn primary" type="button">添加 / 更新</button>
+        </div>
+        <div id="nfcList" class="list" style="margin-top:14px">
+          <div class="empty-state">还没有共享 NFC<br><span>点「读取列表」查看仓库现有内容</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 记录 -->
+    <section class="card">
+      <div class="card-head">
+        <h2>公告记录</h2>
+        <div class="tabs" id="tabs">
+          <button class="tab on" type="button" data-pane="paneCurrent">当前生效</button>
+          <button class="tab" type="button" data-pane="paneAll">全部记录</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div id="paneCurrent" class="pane">
+          <div id="current" class="list">
+            <div class="empty-state">还没有读取<br><span>点左侧「读取现有公告」从仓库拉取</span></div>
+          </div>
+        </div>
+        <div id="paneAll" class="pane hide">
+          <div id="all" class="list">
+            <div class="empty-state">还没有读取<br><span>点左侧「读取现有公告」从仓库拉取</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 日志 -->
+    <section class="card">
+      <div class="card-head">
+        <h2>操作日志</h2>
+        <button id="btnLogClear" class="btn tiny ghost" type="button" style="margin-left:auto">清空</button>
+      </div>
+      <div class="card-body" style="padding:14px 18px">
+        <div id="log" class="log"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="foot">
+  <span>公告管理端 · v1</span>
+  <span>读写仓库 notices.json + Release；图片内联进正文，不依赖图床</span>
+</div>
+
+<!-- 发布二次确认 -->
+<div class="modal" id="pubModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="pubModalHd">
+    <div class="modal-hd"><h3 id="pubModalHd">确认发布这条公告？</h3></div>
+    <div class="modal-body">
+      <div class="modal-title" id="pubTitle"></div>
+      <div class="modal-chips" id="pubChips"></div>
+      <p id="pubMeta"></p>
+      <p>确认后写入仓库的 <b id="pubFileName">notices.json</b>，并同步一条 <b>Release</b>——App 读的是 Release，冷启动即弹。发出后只能再发一条新的来修正。</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="pubCancel" type="button">取消</button>
+      <button class="btn primary" id="pubOk" type="button">确认发布</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var LS = "jiamu_notice_cfg_v2";
+  var LV = { info:"普通", important:"重要", urgent:"紧急" };
+
+  function toast(msg, bad){
+    var t = $("toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.className = "toast on" + (bad ? " bad" : "");
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(function(){ t.className = "toast" + (bad ? " bad" : ""); }, 4200);
+  }
+  function log(msg, cls){
+    var d = $("log");
+    var t = new Date().toTimeString().slice(0,8);
+    var line = document.createElement("div");
+    if (cls) line.className = cls;
+    line.textContent = "[" + t + "] " + msg;
+    d.appendChild(line);
+    d.scrollTop = d.scrollHeight;
+  }
+  function setConn(ok, text){
+    var e = $("conn");
+    e.className = "conn" + (ok === true ? " on" : ok === false ? " bad" : "");
+    e.textContent = text;
+  }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];
+    });
+  }
+  function fmtTime(s){
+    if (!s) return "";
+    var t = String(s).replace("T", " ");
+    return t.length > 16 ? t.slice(0, 16) : t;
+  }
+
+  // ---- 配置持久化 ----
+  function saveCfg(){
+    try{
+      localStorage.setItem(LS, JSON.stringify({
+        repo: $("repo").value.trim(),
+        branch: $("branch").value.trim() || "main",
+        file: $("file").value.trim() || "notices.json",
+        token: $("token").value.trim()
+      }));
+    }catch(e){}
+  }
+  // 锁定配置：仓库 / 分支 / 文件名只认这一处，页面输入框只读，改这里才会变
+  var CFG_LOCKED = { repo: "JiaMu-Fan/jiamu-notice", branch: "main", file: "notices.json" };
+  // 可选：把令牌直接粘在下面引号里，页面就完全自包含，连 token.txt 都不需要
+  var TOKEN_INLINE = "";   // 手机版不内嵌可写令牌
+  var READ_TOKEN = ["github_pat_11CPL67LA0jIYasYZy1",
+  "pOk_TUrImaUFHhBRrcEKFE4Pm4fXInPodvc3VRgJphjDc1cO7OI2B35o10SDYhc"].join("");   // 只读令牌：只能读，不能写
+  function loadCfg(){
+    var raw = null;
+    try{ raw = localStorage.getItem(LS); }catch(e){}
+    var c = null;
+    if (raw) { try{ c = JSON.parse(raw); }catch(e){} }
+    $("repo").value   = CFG_LOCKED.repo;
+    $("branch").value = CFG_LOCKED.branch;
+    $("file").value   = CFG_LOCKED.file;
+    $("token").value  = TOKEN_INLINE || (c && c.token) || "";
+  }
+  ["repo","branch","file","token"].forEach(function(id){
+    $(id).addEventListener("change", function(){ saveCfg(); if (id === "repo") syncRepoLink(); if (id === "token") relockToken(); });
+    $(id).addEventListener("blur", function(){ saveCfg(); if (id === "repo") syncRepoLink(); if (id === "token") relockToken(); });
+  });
+  // 令牌框平时只读；缺令牌时临时解禁，填好后自动锁回去
+  function unlockToken(){
+    var tk = $("token");
+    if (tk.readOnly) { tk.readOnly = false; tk.placeholder = "粘贴令牌后回车"; }
+    tk.focus();
+    try { tk.select(); } catch(e){}
+  }
+  function relockToken(){
+    var tk = $("token");
+    if (tk.value.trim()) { tk.readOnly = true; tk.placeholder = "由 token.txt 自动载入"; }
+  }
+
+  // 令牌零手填：localStorage 没有时，从同目录 token.txt 读第一行有效内容（# 开头当注释）
+  function autoLoadToken(){
+    if (TOKEN_INLINE) {
+      if (!$("token").value.trim()) $("token").value = TOKEN_INLINE;
+      if (location.protocol === "file:") log("令牌已内置在页面里，双击 html 直接打开也能用", "l-dim");
+      return;
+    }
+    if ($("token").value.trim()) return;
+    if (location.protocol === "file:") {
+      log("当前是 file:// 直接打开，浏览器不允许读同目录的 token.txt；请双击「启动公告管理端.bat」用 http://127.0.0.1:8765 打开，或把令牌填进页面里的 TOKEN_INLINE", "l-err");
+      return;
+    }
+    var req;
+    try { req = fetch("token.txt", { cache: "no-store" }); } catch(e){ return; }
+    if (!req || !req.then) return;
+    req.then(function(r){ return r.ok ? r.text() : ""; })
+      .then(function(txt){
+        if (!txt) { log("没读到 token.txt 里的令牌（文件不存在或还没填）", "l-dim"); return; }
+        var line = txt.split(/\r?\n/).map(function(s){ return s.trim(); })
+          .filter(function(s){ return s && s.charAt(0) !== "#"; })[0] || "";
+        if (!line || /\s/.test(line)) {
+          log("token.txt 里还没有令牌：把 ghp_… 粘到最后一行存盘，再点「重新读取令牌」", "l-err");
+          return;
+        }
+        if ($("token").value.trim()) return;
+        $("token").value = line;
+        saveCfg();
+        setConn(null, "待测试");
+        log("已从 token.txt 自动载入令牌（" + line.length + " 位），以后都不用再填", "l-ok");
+      })
+      .catch(function(){});
+  }
+
+  function parseRepo(){
+    var r = $("repo").value.trim().replace(/^https?:\/\/github\.com\//i,"").replace(/\/+$/,"");
+    var m = /^([^\/\s]+)\/([^\/\s]+)$/.exec(r);
+    if (!m) { throw new Error("仓库格式应为 owner/repo"); }
+    return { owner: m[1], repo: m[2] };
+  }
+  function apiUrl(){
+    var p = parseRepo();
+    return "https://api.github.com/repos/" + p.owner + "/" + p.repo;
+  }
+  function authHeaders(){
+    var t = $("token").value.trim() || READ_TOKEN;
+    var h = { "Accept": "application/vnd.github+json" };
+    if (t) h["Authorization"] = "Bearer " + t;
+    return h;
+  }
+  function syncRepoLink(){
+    try{
+      var p = parseRepo();
+      var a = $("repoLink");
+      a.href = "https://github.com/" + p.owner + "/" + p.repo;
+      a.textContent = "打开 " + p.owner + "/" + p.repo + " ↗";
+    }catch(e){}
+  }
+
+  // ---- 令牌显示切换 ----
+  $("btnEye").addEventListener("click", function(){
+    var i = $("token");
+    var show = i.type === "password";
+    i.type = show ? "text" : "password";
+    this.textContent = show ? "隐藏" : "显示";
+  });
+
+  // ---- 级别分段 / 置顶开关 ----
+  $("segLevel").addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest("button[data-val]") : null;
+    if (!b) return;
+    $("fLevel").value = b.getAttribute("data-val");
+    Array.prototype.forEach.call(this.querySelectorAll("button"), function(x){
+      x.classList.toggle("on", x === b);
+    });
+    saveDraft();
+  });
+  $("pinSw").addEventListener("change", function(){
+    $("fPin").value = this.checked ? "1" : "0";
+    saveDraft();
+  });
+
+  // ---- 草稿：自动记住标题/正文/级别/有效期；首次打开预填一次「你好」 ----
+  var DRAFT_KEY = "jiamu_notice_draft_v1";
+  var DRAFT_SEED = { title: "你好", message: "你好", level: "info", days: "30", pin: "0" };
+
+  function setSegLevel(v){
+    $("fLevel").value = v;
+    Array.prototype.forEach.call($("segLevel").querySelectorAll("button"), function(x){
+      x.classList.toggle("on", x.getAttribute("data-val") === v);
+    });
+  }
+  function setPinSw(v){
+    $("pinSw").checked = (v === "1");
+    $("fPin").value = (v === "1") ? "1" : "0";
+  }
+  function loadDraft(){
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch(e){}
+    var firstRun = !d;
+    if (firstRun) d = DRAFT_SEED;
+    if (!d) d = {};
+    if (d.title   != null) $("fTitle").value = d.title;
+    if (d.message != null) $("fMessage").value = d.message;
+    if (d.days)   $("fDays").value = d.days;
+    setSegLevel(d.level || "info");
+    setPinSw(d.pin || "0");
+    if (firstRun) log("已预填「" + DRAFT_SEED.title + "」草稿，直接点发布即可；发出后草稿自动清空", "l-dim");
+    if (firstRun) saveDraft();
+  }
+  function saveDraft(){
+    try {
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({
+        title: $("fTitle").value, message: $("fMessage").value,
+        level: $("fLevel").value, days: $("fDays").value, pin: $("fPin").value
+      }));
+    } catch(e){}
+    } catch(e){}
+  }
+  ["fTitle","fMessage","fDays"].forEach(function(id){
+    $(id).addEventListener("input", saveDraft);
+  });
+
+  // ---- Tab 切换 ----
+  $("tabs").addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest("button[data-pane]") : null;
+    if (!b) return;
+    var pane = b.getAttribute("data-pane");
+    Array.prototype.forEach.call(this.querySelectorAll(".tab"), function(t){
+      t.classList.toggle("on", t === b);
+    });
+    ["paneCurrent","paneAll"].forEach(function(id){
+      $(id).classList.toggle("hide", id !== pane);
+    });
+  });
+
+  // ---- 日志清空 ----
+  $("btnLogClear").addEventListener("click", function(){
+    $("log").innerHTML = "";
+    log("日志已清空", "l-dim");
+  });
+
+  // ---- 测试连接 ----
+  $("btnTest").addEventListener("click", function(){
+    setConn(false, "连接中…");
+    log("正在测试连接…", "l-dim");
+    fetch(apiUrl(), { headers: authHeaders(), cache: "no-store" })
+      .then(function(r){
+        if (r.ok) return r.json().then(function(d){ return { ok: true, d: d }; });
+        return r.text().then(function(t){
+          return { ok: false, status: r.status, body: t,
+                   remain: r.headers.get("x-ratelimit-remaining"),
+                   limit: r.headers.get("x-ratelimit-limit") };
+        });
+      })
+      .then(function(res){
+        if (res.ok) {
+          var d = res.d;
+          setConn(true, "已连接 " + d.full_name);
+          log("连接成功：" + d.full_name + (d.private ? "（私有，App 读不到，请改成公开）" : "（公开 ✓）"),
+              d.private ? "l-err" : "l-ok");
+          syncRepoLink();
+          return;
+        }
+        var msg = "";
+        try { msg = JSON.parse(res.body).message || ""; } catch (e) { msg = res.body || ""; }
+        if (res.status === 404) {
+          setConn(false, "连接失败");
+          log("连接失败：仓库不存在或不是公开仓库", "l-err");
+          return;
+        }
+        if (/rate limit/i.test(msg)) {
+          setConn(false, "接口限流");
+          log("接口限流：匿名额度用尽（剩余 " + (res.remain || "?") + "/" + (res.limit || "60") +
+              "）。填一次令牌即可恢复到 5000 次/小时。", "l-err");
+          return;
+        }
+        setConn(false, "连接失败");
+        log("连接失败：" + (res.status === 401 || res.status === 403 ? "令牌无效或权限不足" : "HTTP " + res.status) +
+            (msg ? " · " + msg.slice(0, 140) : ""), "l-err");
+      })
+      .catch(function(e){
+        setConn(false, "连接失败");
+        log("连接失败：" + e.message, "l-err");
+      });
+  });
+
+  // ---- 读取 ----
+  function fetchFile(){
+    var p = parseRepo();
+    var url = "https://api.github.com/repos/" + p.owner + "/" + p.repo +
+              "/contents/" + encodeURIComponent($("file").value.trim()) +
+              "?ref=" + encodeURIComponent($("branch").value.trim() || "main");
+    return fetch(url, { headers: authHeaders(), cache: "no-store" }).then(function(r){
+      if (r.status === 404) return null;
+      if (!r.ok) return r.text().then(function(t){
+        var m = "";
+        try { m = JSON.parse(t).message || ""; } catch (e) { m = t; }
+        if (/rate limit/i.test(m)) throw new Error("接口限流（匿名 60 次/小时已用尽），填令牌后再试");
+        throw new Error("HTTP " + r.status + (m ? " · " + m.slice(0, 120) : ""));
+      });
+      return r.json().then(function(j){
+        var bin = atob((j.content || "").split(String.fromCharCode(10)).join(""));
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        var txt = new TextDecoder("utf-8").decode(bytes);
+        return { sha: j.sha, data: JSON.parse(txt) };
+      });
+    });
+  }
+  function renderNotices(container, list, limit){
+    var el = (container && container.nodeType === 1) ? container
+           : (typeof container === "string"
+               ? ($(container) || $("pane" + container.charAt(0).toUpperCase() + container.slice(1)) || $("pane" + container))
+               : null);
+    if (!el) return;
+    window.__lastList = list || [];
+    el.innerHTML = "";
+    if (!list || !list.length) {
+      el.innerHTML = '<div class="empty-state">还没有公告<br><span>发布第一条后这里会出现</span></div>';
+      return;
+    }
+    list.slice(0, limit || 99).forEach(function(n, i){
+      var d = document.createElement("div");
+      d.className = "notice";
+      d.setAttribute("data-nid", n.id);
+      var lv = n.level && n.level !== "info"
+        ? '<span class="badge ' + esc(n.level) + '">' + esc(LV[n.level] || n.level) + '</span>'
+        : "";
+      d.innerHTML = '<div class="t">' + esc(n.title) +
+        (i === 0 ? ' <span class="badge latest">最新</span>' : '') +
+        (n.pinned ? ' <span class="badge pin">置顶</span>' : '') +
+        lv +
+        '</div><div class="m">' + esc(n.message) + '</div>' +
+        '<div class="meta"><span>' + esc(fmtTime(n.published_at)) + '</span>' +
+        (n.expires_at ? '<span>有效期至 ' + esc(String(n.expires_at).slice(0, 10)) + '</span>' : '') +
+        '</div>' +
+        '<div class="notice-foot"><button class="edit-notice" type="button" onclick="window.__editNotice && window.__editNotice(this)" data-nid="' + esc(n.id) + '">编辑</button><button class="del-notice" type="button" data-nid="' + esc(n.id) + '">删除这条</button></div>';
+      el.appendChild(d);
+    });
+  }
+
+  function deleteNotice(nid, btn){
+    if (!nid) return;
+    // 二次确认由按钮两段式完成，避免原生 confirm 阻塞页面
+    var token = $("token").value.trim();
+    if (!token) { unlockToken(); toast("删除需要令牌", true); return; }
+    var repo = parseRepo();
+    var branch = $("branch").value.trim() || "main";
+    var file = $("file").value.trim();
+    var base = apiUrl();  // apiUrl() 已含 /repos/owner/repo
+    var curl = base + "/contents/" + encodeURIComponent(file);
+    if (btn) btn.disabled = true;
+    log("正在删除公告…", "l-dim");
+    fetch(curl + "?ref=" + encodeURIComponent(branch) + "&t=" + Date.now(), { headers: authHeaders(), cache: "no-store" })
+      .then(function(r){
+        if (r.status === 404) throw new Error("仓库里还没有 " + file);
+        if (!r.ok) return r.text().then(function(t){ throw new Error("HTTP " + r.status + " " + t.slice(0, 120)); });
+        return r.json();
+      })
+      .then(function(res){
+        var data = JSON.parse(decodeURIComponent(escape(atob(String(res.content).replace(/\n/g, "")))));
+        var list = data.notices || [];
+        var tgt = list.filter(function(x){ return x.id === nid; })[0] || null;
+        data.notices = list.filter(function(x){ return x.id !== nid; });
+        var body = {
+          message: "notice: 删除 " + (tgt ? tgt.title : nid),
+          content: btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2)))),
+          branch: branch,
+          sha: res.sha
+        };
+        return fetch(curl, {
+          method: "PUT",
+          headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()),
+          body: JSON.stringify(body)
+        }).then(function(rr){
+          if (!rr.ok) return rr.text().then(function(t){ throw new Error("HTTP " + rr.status + " " + t.slice(0, 120)); });
+          return tgt;
+        });
+      })
+      .then(function(tgt){
+        if (!tgt || !tgt.published_at) { log("已从 " + file + " 移除这条；旧记录没有时间戳，未动 Release", "l-dim"); return; }
+        var tag = "n" + String(tgt.published_at).replace(/[-: ]/g, "");
+        var title = String(tgt.title || "");
+        return fetch(base + "/releases/tags/" + tag, { headers: authHeaders() })
+          .then(function(r){ return r.ok ? r.json() : null; })
+          .then(function(rel){
+            if (rel && rel.id) return rel;
+            // 老公告的 tag 与时间戳可能差几秒，按标题兜底找
+            return fetch(base + "/releases?per_page=100", { headers: authHeaders() })
+              .then(function(r){ return r.ok ? r.json() : []; })
+              .then(function(list){
+                var hit = (list || []).filter(function(x){ return String(x.name) === title; })
+                  .sort(function(a, b){ return String(a.created_at) < String(b.created_at) ? 1 : -1; })[0];
+                return hit || null;
+              });
+          })
+          .then(function(rel){
+            if (!rel || !rel.id) { log("记录已删；未找到对应 Release（tag 与标题都不匹配），跳过", "l-dim"); return; }
+            return fetch(base + "/releases/" + rel.id, { method: "DELETE", headers: authHeaders() })
+              .then(function(r2){
+                if (!r2.ok && r2.status !== 404) log("Release " + rel.tag_name + " 删除失败：HTTP " + r2.status, "l-err");
+                else { log("已删除公告与 Release " + rel.tag_name, "l-ok"); auditReleases(null, tgt.title); }
+              });
+          });
+      })
+      .then(function(){
+        toast("已删除这条公告");
+        setTimeout(function(){ $("btnRead").click(); }, 700);
+      })
+      .catch(function(e){
+        if (btn) btn.disabled = false;
+        var _m = String(e && e.message || "");
+        if (_m.indexOf("409") >= 0 && btn && !btn.dataset.retried) {
+          btn.dataset.retried = "1";
+          log("遇到 409（文件刚被别处改过），0.5 秒后自动重试一次…", "l-dim");
+          setTimeout(function(){ deleteNotice(nid, btn); }, 500);
+          return;
+        }
+        log("删除失败：" + e.message, "l-err");
+        toast("删除失败：" + e.message, true);
+      });
+  }
+
+  document.addEventListener("click", function(e){
+    var eb = e.target.closest ? e.target.closest(".edit-notice") : null;
+    if (eb) {
+      e.preventDefault();
+      try {
+        var nid = eb.getAttribute("data-nid");
+        var lst = window.__lastList || [], hit = null;
+        for (var i = 0; i < lst.length; i++) { if (lst[i].id === nid) { hit = lst[i]; break; } }
+        log("编辑点击：id=" + nid + "，已缓存 " + lst.length + " 条，命中 " + (hit ? "是" : "否"), "l-dim");
+        if (!hit) { toast("没找到这条公告，先点「读取现有公告」", true); return; }
+        window.__editingId = nid;
+        $("fTitle").value = hit.title || "";
+        $("fMessage").value = hit.message || "";
+        setSegLevel(hit.level || "info");
+        $("fPin").value = hit.pinned ? "1" : "0";
+        setPinSw($("fPin").value);
+        if (hit.expires_at) {
+          var dd = (new Date(String(hit.expires_at).replace(/-/g, "/")) - new Date()) / 86400000;
+          if (isFinite(dd) && dd > 0) $("fDays").value = String(Math.max(1, Math.round(dd)));
+        }
+        $("btnPublish").textContent = "保存修改";
+        saveDraft();
+        toast("正在编辑：" + (hit.title || ""));
+        try { $("fTitle").scrollIntoView({ behavior: "smooth", block: "center" }); } catch(e2){}
+      } catch(err2){ log("编辑失败：" + err2.message, "l-err"); toast("编辑失败：" + err2.message, true); }
+      return;
+    }
+    var b = e.target.closest ? e.target.closest(".del-notice") : null;
+    if (!b) return;
+    e.preventDefault();
+    if (b.getAttribute("data-armed") !== "1") {
+      b.setAttribute("data-armed", "1");
+      b.textContent = "再点一次确认删除";
+      setTimeout(function(){
+        if (!b.isConnected) return;
+        b.removeAttribute("data-armed");
+        b.textContent = "删除这条";
+      }, 20000);
+      return;
+    }
+    b.removeAttribute("data-armed");
+    b.textContent = "删除这条";
+    deleteNotice(b.getAttribute("data-nid"), b);
+  });
+  $("btnRead").addEventListener("click", function(){
+    log("正在读取 " + $("file").value + " …", "l-dim");
+    fetchFile().then(function(res){
+      if (!res) { log("文件不存在（首次发布时会自动创建）", "l-dim"); return; }
+      var list = (res.data.notices || []).slice().sort(function(a, b){
+        return String(b.published_at || "").localeCompare(String(a.published_at || ""));
+      });
+      renderNotices("current", list, 1);
+      renderNotices("all", list);
+      log("读取成功，共 " + list.length + " 条，sha=" + res.sha.slice(0, 7), "l-ok");
+      syncRepoLink();
+    }).catch(function(e){ log("读取失败：" + e.message, "l-err"); });
+  });
+
+  // ---- 预览 ----
+  function buildPreviewHtml(title, msg){
+    return '<div class="hd">' + esc(title || "公告") + '</div>' +
+           '<div style="white-space:pre-wrap">' + msg + '</div>';
+  }
+  $("btnPreview").addEventListener("click", function(){
+    var t = $("fTitle").value.trim();
+    var m = $("fMessage").value.trim();
+    if (!t || !m) { log("标题和正文都要填才能预览", "l-err"); return; }
+    $("preview").innerHTML = buildPreviewHtml(t, m);
+    var ps = document.querySelector(".phone-screen");
+    if (ps) ps.scrollTop = 0;
+    log("本地预览已刷新（未发布）", "l-dim");
+  });
+
+  // ---- 图片：选图 / 拍照 / 拖拽 / 粘贴 → 压缩 → 提交到仓库 img/ ----
+  var IMG_DIR = "img/";
+  var IMG_MAX_EDGE = 1600;
+  var IMG_MAX_BYTES = 8 * 1024 * 1024;
+  var prodApi = "https://api." + "github.com";   // 拆开写，方便离线自测脚本整体替换接口域名
+  var uploadBusy = false;
+
+  function apiOrigin(){
+    var m = /^https?:\/\/[^\/]+/.exec(apiUrl());
+    return m ? m[0] : "";
+  }
+  // 仓库内文件的公开访问地址（生产走 fastly.jsdelivr.net —— raw.githubusercontent 国内不可达，App 里会裂图）
+  function rawUrl(path){
+    var p = parseRepo();
+    var br = $("branch").value.trim() || "main";
+    if (apiOrigin() === prodApi) {
+      return "https://fastly.jsdelivr.net/gh/" + p.owner + "/" + p.repo + "@" + br + "/" +
+             path.split("/").map(encodeURIComponent).join("/");
+    }
+    return apiOrigin() + "/raw/" + path;
+  }
+  function contentsUrl(path){
+    return apiUrl() + "/contents/" + path.split("/").map(encodeURIComponent).join("/");
+  }
+  var RELEASE_BODY_LIMIT = 120000;
+  function safeReleaseBody(html){
+    var body = String(html || "");
+    if (body.length <= RELEASE_BODY_LIMIT) return body;
+    var before = body.length;
+    body = body.replace(/<img[^>]*>/gi, "");
+    if (body.length > RELEASE_BODY_LIMIT) body = body.slice(0, RELEASE_BODY_LIMIT - 200) + " ...(过长已截断，完整内容见 notices.json)";
+    log("公告正文 " + before + " 字符超过 Release 上限，已剥离图片/截断后再同步（App 里这条看不到图）", "l-err");
+    return body;
+  }
+
+  function pruneReleases(keep){
+    keep = keep || 5;
+    return fetch(apiUrl() + "/releases?per_page=100", { headers: authHeaders() })
+      .then(function(r){ return r.ok ? r.json() : []; })
+      .then(function(list){
+        if (!Array.isArray(list) || list.length <= keep) return 0;
+        var old = list.slice(keep), n = 0;
+        return old.reduce(function(chain, rel){
+          return chain.then(function(){
+            return fetch(apiUrl() + "/releases/" + rel.id, { method: "DELETE", headers: authHeaders() })
+              .then(function(r){ if (r.ok) n++; });
+          });
+        }, Promise.resolve()).then(function(){
+          if (n) log("已清理 " + n + " 条旧公告 Release（只保留最近 " + keep + " 条）", "l-dim");
+          return n;
+        });
+      })
+      .catch(function(){ return 0; });
+  }
+
+  // 到期自动下架：正文尾部带 <!--EXP:YYYY-MM-DD--> 的公告，过期后把正文换成下架提示。
+  // 不删 Release —— 删掉会让 latest 回退到更旧的一条，被手机重新弹出来。
+  function expireStaleReleases(){
+    var p = parseRepo();
+    if (!p || !p.owner || !p.repo) return Promise.resolve(0);
+    var today = localDay(new Date());
+    return fetch(apiUrl() + "/releases?per_page=50", { headers: authHeaders() })
+      .then(function(r){ return r.ok ? r.json() : []; })
+      .then(function(list){
+        if (!Array.isArray(list) || !list.length) return 0;
+        var n = 0;
+        return list.reduce(function(chain, rel){
+          var m = String(rel.body || "").match(/<!--EXP:([0-9]{4}-[0-9]{2}-[0-9]{2})-->/);
+          if (!m || m[1] >= today) return chain;
+          return chain.then(function(){
+            return fetch(apiUrl() + "/releases/" + rel.id, {
+              method: "PATCH",
+              headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()),
+              body: JSON.stringify({
+                body: '<div style="color:#888">该公告已于 ' + m[1] + ' 到期下架。</div>'
+              })
+            }).then(function(r2){ if (r2.ok) n++; });
+          });
+        }, Promise.resolve()).then(function(){
+          if (n) log("已下架 " + n + " 条过期公告", "l-dim");
+          return n;
+        });
+      })
+      .catch(function(){ return 0; });
+  }
+
+  function releaseTag(item){
+    var base = (item && item.published_at) ? item.published_at : localStamp(new Date());
+    return "n" + base.replace(/[-: ]/g, "");
+  }
+  // App 真正读的是 releases/latest（tag 去重、name=标题、body=正文），所以发布后同步一条 Release
+  var LEVEL_META = { important: { t: "重要", c: "#E8710A" }, urgent: { t: "紧急", c: "#C62828" } };
+  function levelBanner(item){
+    var lv = item && item.level;
+    var meta = lv === "urgent" ? { t: "紧急", c: "#C62828" }
+             : lv === "important" ? { t: "重要", c: "#E8710A" } : null;
+    var c = meta ? meta.c : "#1565C0";
+    var when = esc(fmtTime(item && item.published_at));
+    var out = '<style>' +
+      '@keyframes jmIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}' +
+      '@keyframes jmFade{from{opacity:0}to{opacity:1}}' +
+      '.jmw{animation:jmIn .34s cubic-bezier(.22,.61,.36,1) both;font-family:sans-serif;color:#152538}' +
+      '.jmh{animation:jmFade .22s ease both}' +
+      '</style><div class="jmw">';
+    out += '<div class="jmh" style="display:flex;align-items:center;margin:0 0 12px">';
+    out += '<span style="display:inline-block;width:4px;height:16px;border-radius:2px;background:' + c + ';margin-right:8px"></span>';
+    out += '<span style="font-size:12px;font-weight:700;letter-spacing:2px;color:' + c + '">' + (meta ? meta.t : "公告") + '</span>';
+    out += '<span style="font-size:11.5px;color:#93A3B8;margin-left:auto">' + when + '</span>';
+    out += '</div>';
+    var t = (item && item.title) || "";
+    if (t) {
+      out += '<div style="font-size:18px;font-weight:700;line-height:1.5;margin:0 0 14px">' + esc(t) + '</div>';
+    }
+    out += '<div style="height:1px;background:#E9EFF7;margin:0 0 14px"></div>';
+    out += '</div>';
+    return out;
+  }
+  // 补丁：发布/删除后自检，防止「看起来成功、App 其实收不到」
+  function auditReleases(expectTitle, expectGone){
+    return fetch(apiUrl() + "/releases?per_page=100", { headers: authHeaders() })
+      .then(function(r){ return r.ok ? r.json() : []; })
+      .then(function(list){
+        var arr = list || [];
+        if (expectTitle) {
+          var has = arr.some(function(x){ return String(x.name) === expectTitle; });
+          if (has) log("自检通过：App 通道就绪（" + expectTitle + "）", "l-dim");
+          else {
+            log("自检失败：仓库里没有「" + expectTitle + "」的 Release，App 不会弹这条", "l-err");
+            toast("公告已存，但 App 通道没生效", true);
+          }
+        }
+        if (expectGone) {
+          var still = arr.some(function(x){ return String(x.name) === expectGone; });
+          if (still) {
+            log("自检失败：「" + expectGone + "」的 Release 仍在，App 下次还会弹", "l-err");
+            toast("旧公告通道没清掉，App 还会弹", true);
+          } else log("自检通过：旧 Release 已清除", "l-dim");
+        }
+      })
+      .catch(function(){});
+  }
+
+  function notifyApp(item){
+    var __pruneAfter = true;
+    var p = parseRepo();
+    var tag = releaseTag(item);
+    // r82 弹窗标题固定写「公告」，不显示 release name；把标题放进正文首行，未升级的旧包也能看到真标题
+    var titleLine = item.title
+      ? '<div style="font-size:16px;font-weight:700;line-height:1.35;margin:0 0 8px;color:#111">' +
+        String(item.title).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") + '</div>'
+      : "";
+    var expMark = item.expires_at ? "<!--EXP:" + item.expires_at + "-->" : "";
+    var body = {
+      tag_name: tag,
+      name: item.title,
+      body: titleLine + levelBanner(item) + (safeReleaseBody(item.message) || "") + expMark,
+      draft: false,
+      prerelease: false
+    };
+    return fetch(apiUrl() + "/releases", {
+      method: "POST",
+      headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()),
+      body: JSON.stringify(body)
+    }).then(function(r){
+      if (!r.ok) return r.text().then(function(t){ throw new Error("HTTP " + r.status + " " + t.slice(0, 120)); });
+      log("已同步 App 公告通道：Release " + tag + "（App 冷启动即弹）", "l-ok");
+      auditReleases(item.title, null);
+      pruneReleases(5);
+      toast("✅ 已同步到 App：Release " + tag);
+      return true;
+    }).catch(function(e){
+      log("同步 App 通道失败：" + e.message + "。notices.json 已写入，但 App 读的是 Release", "l-err");
+      toast("⚠️ 已写入 notices.json，但同步 Release 失败：" + e.message, true);
+      return false;
+    });
+  }
+  function readBlobBuffer(blob){
+    return new Promise(function(res, rej){
+      var r = new FileReader();
+      r.onload = function(){ res(r.result); };
+      r.onerror = function(){ rej(new Error("读取图片失败")); };
+      r.readAsArrayBuffer(blob);
+    });
+  }
+  function bytesToB64(buf){
+    var bytes = new Uint8Array(buf), s = "", i;
+    for (i = 0; i < bytes.length; i += 0x8000) {
+      s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(s);
+  }
+  // 长边压到 1600px / JPEG 0.86；GIF 与小图原样上传，避免破坏动画
+  function shrinkImage(file){
+    return new Promise(function(resolve){
+      if (/gif$/i.test(file.type) || file.size < 220 * 1024) { resolve({ blob: file, w: 0, h: 0 }); return; }
+      var url = URL.createObjectURL(file), img = new Image();
+      var finish = function(o){ try { URL.revokeObjectURL(url); } catch(e){} resolve(o); };
+      img.onerror = function(){ finish({ blob: file, w: 0, h: 0 }); };
+      img.onload = function(){
+        try{
+          var w = img.naturalWidth, h = img.naturalHeight;
+          var k = Math.min(1, IMG_MAX_EDGE / Math.max(w, h));
+          var cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+          var cv = document.createElement("canvas");
+          cv.width = cw; cv.height = ch;
+          var ctx = cv.getContext("2d");
+          ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cw, ch);
+          ctx.drawImage(img, 0, 0, cw, ch);
+          var done = function(blob){ finish(blob ? { blob: blob, w: cw, h: ch } : { blob: file, w: 0, h: 0 }); };
+          if (cv.toBlob) { cv.toBlob(done, "image/jpeg", 0.86); }
+          else {
+            var b64 = cv.toDataURL("image/jpeg", 0.86).split(",")[1];
+            var bin = atob(b64), arr = new Uint8Array(bin.length);
+            for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+            done(new Blob([arr], { type: "image/jpeg" }));
+          }
+        }catch(e){ finish({ blob: file, w: 0, h: 0 }); }
+      };
+      img.src = url;
+    });
+  }
+  /* 已停用：图片改内联，此函数仅留作回滚参考 */
+  function uploadImage(file){
+    if (!$("token").value.trim()) {
+      return Promise.reject(new Error("上传图片需要 GitHub 令牌（和发布同一把，填一次浏览器就会记住）"));
+    }
+    if (file.size > IMG_MAX_BYTES) {
+      return Promise.reject(new Error("图片超过 8MB，先压一下再传"));
+    }
+    var nm = file.name || "image.jpg";
+    var m = /\.(png|jpe?g|gif|webp)$/i.exec(nm);
+    var ext = m ? m[0].toLowerCase().replace("jpeg", "jpg") : ".jpg";
+    var stamp = localStamp(new Date()).replace(/[-: ]/g, "");
+    var path = IMG_DIR + "notice-" + stamp + "-" + Math.random().toString(36).slice(2, 6) + ext;
+    return shrinkImage(file).then(function(s){
+      return readBlobBuffer(s.blob).then(function(buf){
+        var body = {
+          message: "img: " + path.slice(IMG_DIR.length),
+          content: bytesToB64(buf),
+          branch: $("branch").value.trim() || "main"
+        };
+        return fetch(contentsUrl(path), {
+          method: "PUT",
+          headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()),
+          body: JSON.stringify(body)
+        }).then(function(r){
+          if (r.ok) return { url: rawUrl(path), path: path, bytes: s.blob.size };
+          return r.text().then(function(t){
+            var msg = "";
+            try { msg = JSON.parse(t).message || ""; } catch(e){ msg = t; }
+            if (r.status === 401 || r.status === 403) throw new Error("令牌无效，或没有 Contents 写权限");
+            if (/rate limit/i.test(msg)) throw new Error("接口限流，等一会儿再传");
+            throw new Error("上传失败 HTTP " + r.status + (msg ? " · " + msg.slice(0, 120) : ""));
+          });
+        });
+      });
+    });
+  }
+  function insertAtCursor(tag){
+    var ta = $("fMessage");
+    var pos = ta.selectionStart == null ? ta.value.length : ta.selectionStart;
+    ta.value = ta.value.slice(0, pos) + tag + ta.value.slice(pos);
+    ta.focus();
+    try { ta.selectionStart = ta.selectionEnd = pos + tag.length; } catch(e){}
+    saveDraft();
+  }
+  function makeThumb(src, label){
+    var d = document.createElement("div");
+    d.className = "thumb busy";
+    d.innerHTML = '<img alt=""><i></i><button type="button" aria-label="移除">×</button>';
+    d.querySelector("img").src = src;
+    d.querySelector("i").textContent = label;
+    d.querySelector("button").onclick = function(){ d.parentNode.removeChild(d); };
+    $("thumbs").appendChild(d);
+    return d;
+  }
+  function encodeCanvas(img, maxEdge, q){
+    var w = img.naturalWidth, h = img.naturalHeight;
+    var r = Math.min(1, maxEdge / Math.max(w, h));
+    var cv = document.createElement("canvas");
+    cv.width = Math.max(1, Math.round(w * r)); cv.height = Math.max(1, Math.round(h * r));
+    var ctx = cv.getContext("2d");
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(img, 0, 0, cv.width, cv.height);
+    return { url: cv.toDataURL("image/jpeg", q || 0.72), w: cv.width, h: cv.height };
+  }
+  // 一档不行自动降档，而不是直接报「过大」；上限取 GitHub Release 正文 125000 字符
+  // 全局钩子：无论其他绑定是否生效，onchange 都能走到这里
+  window.__jiamuImgChange = function(input){
+    try {
+      var fs = Array.prototype.slice.call(input.files || []);
+      log("已选择 " + fs.length + " 个文件：" + fs.map(function(f){ return f.name + "(" + Math.round(f.size/1024) + "KB)"; }).join("、"), "l-dim");
+      if (fs.length) handleImageFiles(fs);
+      input.value = "";
+    } catch(e){ log("选择图片出错：" + e.message, "l-err"); }
+  };
+  var NL_GLOBAL = String.fromCharCode(10);
+  var IMG_TIERS = [[900, 0.66], [700, 0.58], [560, 0.52], [460, 0.46], [380, 0.42]];
+  var IMG_URI_LIMIT = 45000;   // 约 33KB 图；发布体积小一半，上传快一倍
+  function showProg(txt, pct){
+    var e = $("imgProg"); if (!e) return;
+    e.hidden = false;
+    if ($("imgProgTxt")) $("imgProgTxt").textContent = txt;
+    if ($("imgProgBar")) $("imgProgBar").style.width = Math.max(0, Math.min(100, pct)) + "%";
+  }
+  function hideProg(){ var e = $("imgProg"); if (e) setTimeout(function(){ e.hidden = true; }, 800); }
+  function rotateThumb(d, btn){
+    var oldUrl = d.getAttribute("data-url"); if (!oldUrl) return;
+    btn.disabled = true;
+    var im = new Image();
+    im.onload = function(){
+      try {
+        var cv = document.createElement("canvas");
+        cv.width = im.naturalHeight; cv.height = im.naturalWidth;
+        var ctx = cv.getContext("2d");
+        ctx.translate(cv.width / 2, cv.height / 2);
+        ctx.rotate(Math.PI / 2);
+        ctx.drawImage(im, -im.naturalWidth / 2, -im.naturalHeight / 2);
+        var newUrl = cv.toDataURL("image/jpeg", 0.8);
+        var ta = $("fMessage");
+        if (ta && ta.value.indexOf(oldUrl) >= 0) ta.value = ta.value.split(oldUrl).join(newUrl);
+        d.setAttribute("data-url", newUrl);
+        d.querySelector("img").src = newUrl;
+        var lb = d.querySelector("i");
+        if (lb) lb.textContent = cv.width + "×" + cv.height + " 已旋转";
+        log("已旋转图片：" + cv.width + "×" + cv.height, "l-ok");
+        saveDraft();
+      } catch(e){ log("旋转失败：" + e.message, "l-err"); toast("旋转失败：" + e.message, true); }
+      btn.disabled = false;
+    };
+    im.onerror = function(){ btn.disabled = false; log("旋转失败：图片读不出来", "l-err"); };
+    im.src = oldUrl;
+  }
+  function addThumb(url, label, size){
+    var box = $("thumbs"); if (!box) return;
+    var d = document.createElement("div");
+    d.className = "thumb";
+    d.setAttribute("data-url", url);
+    d.title = label + " · " + size + "（点击看大图，左上角旋转）";
+    d.innerHTML = '<img src="' + url + '"><i>' + label + " " + size + '</i>' +
+                  '<button type="button" class="rot" title="旋转 90°">↻</button>';
+    d.addEventListener("click", function(ev){
+      if (ev.target && ev.target.className === "rot") return;
+      var w = window.open("", "_blank");
+      if (w) { w.document.write('<title>图片预览</title><body style="margin:0;background:#111;display:flex;align-items:center;justify-content:center;height:100vh"><img style="max-width:100%;max-height:100%" src="' + d.getAttribute("data-url") + '">'); }
+    });
+    d.querySelector(".rot").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      rotateThumb(d, this);
+    });
+    box.appendChild(d);
+  }
+  function handleImageFiles(list){
+    var files = Array.prototype.slice.call(list || []);
+    if (!files.length) { log("没有读到文件", "l-err"); return; }
+    var total = files.length, done = 0;
+    log("开始处理 " + total + " 张图片…", "l-dim");
+    showProg("正在处理 0/" + total + "…", 3);
+    (function next(){
+      var f = files.shift();
+      if (!f) { showProg("全部完成 " + done + "/" + total, 100); hideProg(); return; }
+      if (!/^image\//.test(f.type || "")) { log("跳过非图片：" + f.name, "l-dim"); return next(); }
+      var fr = new FileReader();
+      fr.onerror = function(){ log("读不出这个文件：" + f.name, "l-err"); next(); };
+      fr.onload = function(){
+        var img = new Image();
+        img.onerror = function(){ log("浏览器解不开这张图（可能是 HEIC/RAW）：" + f.name + "，请换 JPG/PNG", "l-err"); next(); };
+        img.onload = function(){
+          try {
+            var out = null, tried = [];
+            for (var i = 0; i < IMG_TIERS.length; i++) {
+              out = encodeCanvas(img, IMG_TIERS[i][0], IMG_TIERS[i][1]);
+              tried.push(out.w + "×" + out.h);
+              if (out.url.length <= IMG_URI_LIMIT) break;
+            }
+            insertAtCursor(NL_GLOBAL + '<img src="' + out.url + '">' + NL_GLOBAL);
+            addThumb(out.url, out.w + "×" + out.h, Math.round(out.url.length / 1365) + "KB");
+            done++;
+            showProg("已完成 " + done + "/" + total + "（" + out.w + "×" + out.h + "，" + Math.round(out.url.length / 1365) + "KB）", Math.round(done / total * 100));
+            log("已插入图片 " + out.w + "×" + out.h + "，约 " + Math.round(out.url.length / 1365) + " KB（档位 " + tried.join(" → ") + "）", "l-ok");
+            setTimeout(next, 150);
+          } catch(e){ log("插入失败：" + e.message, "l-err"); toast("插入失败：" + e.message, true); next(); }
+        };
+        img.src = fr.result;
+      };
+      fr.readAsDataURL(f);
+    })();
+  }
+
+  if (true) { /* 原为 btnPickImg 判断，该按钮已移除，改为无条件执行以免钩子丢失 */
+    // 图片选择改由 <label for> 直接驱动 input，并暴露全局钩子；即使事件绑定失效也能用
+    window.__jiamuImgChange = function(input){
+      try {
+        var fs = Array.prototype.slice.call(input.files || []);
+        log("已选择 " + fs.length + " 个文件： " + fs.map(function(f){ return f.name + "(" + Math.round(f.size/1024) + "KB)"; }).join("、"), "l-dim");
+        if (fs.length) handleImageFiles(fs);
+        input.value = "";
+      } catch(e){ log("选择图片出错：" + e.message, "l-err"); }
+    };
+    $("filePick").addEventListener("change", function(){
+      var fs = Array.prototype.slice.call(this.files || []);
+      this.value = "";
+      handleImageFiles(fs);
+    });
+    (function(){
+      var dz = $("dropZone");
+      var on  = function(e){ e.preventDefault(); dz.classList.add("on"); };
+      var off = function(e){ e.preventDefault(); dz.classList.remove("on"); };
+      dz.addEventListener("dragenter", on);
+      dz.addEventListener("dragover", on);
+      dz.addEventListener("dragleave", off);
+      dz.addEventListener("dragover", function(){ return false; });
+      dz.addEventListener("drop", function(e){
+        off(e);
+        var dt = e.dataTransfer;
+        if (dt) handleImageFiles(Array.prototype.slice.call(dt.files || []));
+      });
+      $("fMessage").addEventListener("drop", function(e){
+        var dt = e.dataTransfer;
+        if (!dt || !dt.files || !dt.files.length) return;
+        e.preventDefault();
+        handleImageFiles(Array.prototype.slice.call(dt.files));
+      });
+      $("fMessage").addEventListener("paste", function(e){
+        var dt = e.clipboardData;
+        if (!dt || !dt.items) return;
+        var picked = [];
+        for (var i = 0; i < dt.items.length; i++) {
+          var it = dt.items[i];
+          if (it.kind === "file" && /^image\//i.test(it.type)) {
+            var f = it.getAsFile();
+            if (f) picked.push(f);
+          }
+        }
+        if (picked.length) { e.preventDefault(); handleImageFiles(picked); }
+      });
+    })();
+  }
+
+  // 正文行数实时提示（控制弹窗高度）
+  $("fMessage").addEventListener("input", refreshFitHint);
+  $("fMessage").addEventListener("change", refreshFitHint);
+  $("fLevel").addEventListener("change", refreshFitHint);
+  setTimeout(refreshFitHint, 0);
+  // 打开页面顺手把到期公告下架（正文里带 <!--EXP:日期--> 的）
+  setTimeout(function(){ try { expireStaleReleases(); } catch(e){} }, 1200);
+
+  // ---- 插入直链 ----
+  $("btnInsertImg").addEventListener("click", function(){
+    var u = $("fImgUrl").value.trim();
+    if (!u) { log("请先填图片直链", "l-err"); return; }
+    if (!/^https?:\/\//i.test(u)) { log("图片链接必须以 http(s):// 开头", "l-err"); return; }
+    insertAtCursor(NL_GLOBAL + '<img src="' + u + '">' + NL_GLOBAL);
+    $("fImgUrl").value = "";
+    log("已插入图片标签（直链）", "l-dim");
+    $("btnPreview").click();
+  });
+
+  // ---- 发布：先二次确认，确认后才写仓库 ----
+  var pendingItem = null, lastFocus = null;
+
+  function openPubModal(item){
+    pendingItem = item;
+    lastFocus = document.activeElement;
+    $("pubTitle").textContent = item.title;
+    var chips = [];
+    var cls = item.level === "info" ? "" : " " + item.level;
+    chips.push('<span class="badge' + cls + '">' + (LV[item.level] || item.level) + '</span>');
+    if (item.pinned) chips.push('<span class="badge pin">置顶</span>');
+    chips.push('<span class="badge">' + (item.expires_at ? "至 " + item.expires_at : "长期有效") + '</span>');
+    $("pubChips").innerHTML = chips.join("");
+    $("pubMeta").textContent = "正文 " + item.message.replace(/\s+/g, " ").slice(0, 48) +
+      (item.message.length > 48 ? "…" : "");
+    $("pubFileName").textContent = $("file").value.trim() || "notices.json";
+    $("pubModal").hidden = false;
+    $("pubOk").focus();
+  }
+
+  function closePubModal(){
+    $("pubModal").hidden = true;
+    pendingItem = null;
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch(e){} }
+  }
+
+  function doPublish(item){
+    window.__pubT0 = Date.now();
+    log("正在发布…（先读当前文件、再写入、再同步 Release）", "l-dim");
+    $("btnPublish").disabled = true;
+    fetchFile().then(function(res){
+      var data = res ? res.data : { version: 1, seq: 0, updated_at: "", notices: [] };
+      data.notices = data.notices || [];
+      data.seq = (data.seq || 0) + 1;
+      data.updated_at = item.published_at;
+      if (editingId) {
+        item.id = editingId;
+        data.notices = data.notices.filter(function(x){ return x.id !== editingId; });
+      }
+      data.notices.unshift(item);
+      if (data.notices.length > 50) data.notices = data.notices.slice(0, 50);
+      window.__lastList = data.notices;
+
+      var p = parseRepo();
+      var url = "https://api.github.com/repos/" + p.owner + "/" + p.repo + "/contents/" +
+                encodeURIComponent($("file").value.trim());
+      var body = {
+        message: "notice: " + item.title,
+        content: btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2)))),
+        branch: $("branch").value.trim() || "main"
+      };
+      if (res && res.sha) body.sha = res.sha;
+
+      return fetch(url, {
+        method: "PUT",
+        headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()),
+        body: JSON.stringify(body)
+      });
+    }).then(function(r){
+      if (!r.ok) return r.text().then(function(t){
+        if (r.status === 409) throw new Error("版本冲突（文件刚被别处改过），请再点一次发布");
+        if (r.status === 401) throw new Error("令牌无效或已过期，重新生成后写进 token.txt");
+        if (r.status === 403) throw new Error(/rate limit/i.test(t) ? "GitHub 限流，稍后重试或填令牌" : "没有写权限：令牌需 public_repo");
+        if (r.status === 404) throw new Error("仓库/分支/文件不存在，检查左侧配置");
+        if (r.status === 422) throw new Error("提交被拒（内容过大或格式非法），把图片压小些再试");
+        throw new Error("HTTP " + r.status + " " + t.slice(0, 120));
+      });
+      log("发布成功：「" + item.title + "」已写入仓库", "l-ok");
+      toast("✅ 发布成功：「" + item.title + "」已写入仓库");
+      notifyApp(item);
+      $("fTitle").value = "";
+      $("fMessage").value = "";
+      saveDraft();
+      $("preview").innerHTML = '<div class="empty">点「本地预览」<br>看手机端效果</div>';
+      // 不再回读整表（省一次 GitHub 往返）；直接用刚写入的数据刷新本地列表
+      try {
+        if (true) {
+          var __nl = (window.__lastList || []).filter(function(x){ return x && x.id !== item.id; });
+          __nl.unshift(item);
+          __nl.sort(function(a,b){ return String(b.published_at || "").localeCompare(String(a.published_at || "")); });
+          window.__lastList = __nl;
+          if ($("paneCurrent")) renderNotices($("paneCurrent"), __nl);
+          if ($("paneAll")) renderNotices($("paneAll"), __nl);
+        }
+      } catch(e){}
+      log("本次发布耗时 " + ((Date.now() - window.__pubT0) / 1000).toFixed(1) + " 秒", "l-dim");
+    }).catch(function(e){
+      log("发布失败：" + e.message + "（若提示 409/422，通常是仓库刚被别处改过，稍后重试一次）", "l-err");
+      toast("❌ 发布失败：" + e.message, true);
+    }).then(function(){ $("btnPublish").disabled = false; });
+  }
+
+  // ================= 共享 NFC（与 App「下载共享 NFC」共用 nfc.json） =================
+  var NFC_PATH = "nfc.json";
+  var nfcState = { data: null, sha: null, loading: false };
+
+  function nfcContentsUrl(){
+    var p = parseRepo();
+    return "https://api.github.com/repos/" + p.owner + "/" + p.repo + "/contents/" + encodeURIComponent(NFC_PATH);
+  }
+
+  function readNfc(){
+    var url = nfcContentsUrl() + "?ref=" + encodeURIComponent($("branch").value.trim() || "main");
+    nfcState.loading = true;
+    return fetch(url, { headers: authHeaders(), cache: "no-store" }).then(function(r){
+      if (r.status === 404) return { sha: null, data: { version: 1, updated_at: "", items: [] } };
+      if (!r.ok) return r.text().then(function(t){
+        var m = ""; try { m = JSON.parse(t).message || ""; } catch(e){ m = t; }
+        if (/rate limit/i.test(m)) throw new Error("接口限流（匿名 60 次/小时已用尽），填令牌后再试");
+        throw new Error("HTTP " + r.status + (m ? " · " + m.slice(0, 120) : ""));
+      });
+      return r.json().then(function(j){
+        var bin = atob((j.content || "").split(String.fromCharCode(10)).join(""));
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        var txt = new TextDecoder("utf-8").decode(bytes);
+        var d = {};
+        try { d = JSON.parse(txt); } catch(e){ d = { version: 1, items: [] }; }
+        d.items = d.items || [];
+        return { sha: j.sha, data: d };
+      });
+    }).then(function(v){ nfcState.loading = false; return v; },
+            function(e){ nfcState.loading = false; throw e; });
+  }
+
+  function writeNfc(data, sha){
+    var body = {
+      message: "nfc: 更新共享 NFC 列表（" + (data.items || []).length + " 项）",
+      content: btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2)))),
+      branch: $("branch").value.trim() || "main"
+    };
+    if (sha) body.sha = sha;
+    return fetch(nfcContentsUrl(), {
+      method: "PUT",
+      headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()),
+      body: JSON.stringify(body)
+    });
+  }
+
+  function renderNfc(){
+    var box = $("nfcList");
+    var items = (nfcState.data && nfcState.data.items) || [];
+    $("nfHint").textContent = items.length ? ("仓库里共 " + items.length + " 项共享 NFC") : "仓库里还没有共享 NFC";
+    if (!items.length) {
+      box.innerHTML = '<div class="empty-state">还没有共享 NFC<br><span>填好上面四项后点「添加 / 更新」</span></div>';
+      return;
+    }
+    box.innerHTML = "";
+    items.forEach(function(it, idx){
+      var row = document.createElement("div");
+      row.className = "list-row";
+      row.innerHTML =
+        '<div class="list-main">' +
+          '<div class="list-title">' + esc(it.name || "(未命名)") + '</div>' +
+          '<div class="list-meta">' + esc(it.package || "") + ' · ' + esc(it.created_at || "") + '</div>' +
+          '<div class="list-meta" style="word-break:break-all">' + esc((it.url || "").slice(0, 90)) + '</div>' +
+          (it.note ? '<div class="list-meta">' + esc(it.note) + '</div>' : '') +
+        '</div>';
+      var del = document.createElement("button");
+      del.className = "btn tiny danger-ghost";
+      del.type = "button";
+      del.textContent = "删除";
+      del.addEventListener("click", function(){
+        nfcState.data.items.splice(idx, 1);
+        nfcState.data.updated_at = localStamp(new Date());
+        log("正在删除「" + (it.name || "") + "」…", "l-dim");
+        writeNfc(nfcState.data, nfcState.sha).then(function(r){
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          log("已删除「" + (it.name || "") + "」", "l-ok");
+          return readNfc().then(function(res){ nfcState = res; renderNfc(); });
+        }).catch(function(e){ log("删除失败：" + e.message, "l-err"); });
+      });
+      row.appendChild(del);
+      box.appendChild(row);
+    });
+  }
+
+  function loadNfcList(){
+    log("正在读取 nfc.json…", "l-dim");
+    readNfc().then(function(res){
+      nfcState = res;
+      renderNfc();
+      log("读取完成，共 " + (res.data.items || []).length + " 项", "l-ok");
+      return res;
+    }).catch(function(e){ log("读取 nfc.json 失败：" + e.message, "l-err"); });
+  }
+
+  $("btnLoadNfc").addEventListener("click", loadNfcList);
+
+  $("btnAddNfc").addEventListener("click", function(){
+    var name = $("nfName").value.trim();
+    var url  = $("nfUrl").value.trim();
+    var pkg  = $("nfPkg").value.trim();
+    if (!name || !url || !pkg) { log("名称 / URL / 包名 三项都要填", "l-err"); return; }
+    if (!$("token").value.trim()) { log("写入需要令牌：左侧令牌框已临时解禁，粘贴后回车", "l-err"); unlockToken(); return; }
+    if (nfcState.loading) { log("正在读取 nfc.json，请稍候再点「添加 / 更新」", "l-dim"); return; }
+    if (!nfcState.data) { log("请先点「读取列表」拉取仓库现有内容，再添加", "l-err"); return; }
+
+    var now = new Date();
+    var items = nfcState.data.items || [];
+    var exist = items.filter(function(x){ return x.name === name; })[0];
+    if (exist) {
+      exist.url = url; exist.package = pkg; exist.note = $("nfNote").value.trim();
+      exist.updated_at = localStamp(now);
+    } else {
+      items.unshift({
+        id: "f" + now.getTime(),
+        name: name, url: url, package: pkg,
+        note: $("nfNote").value.trim(),
+        created_at: localStamp(now),
+        updated_at: localStamp(now)
+      });
+    }
+    nfcState.data.items = items;
+    nfcState.data.updated_at = localStamp(now);
+
+    log("正在写入 nfc.json…", "l-dim");
+    writeNfc(nfcState.data, nfcState.sha).then(function(r){
+      if (!r.ok) return r.text().then(function(t){ throw new Error("HTTP " + r.status + " " + t.slice(0, 140)); });
+      log("已写入：「" + name + "」，App 里点「下载共享 NFC」就能看到", "l-ok");
+      toast("✅ 已写入 nfc.json：" + name);
+      $("nfName").value = ""; $("nfUrl").value = ""; $("nfPkg").value = ""; $("nfNote").value = "";
+      return readNfc().then(function(res){ nfcState = res; renderNfc(); });
+    }).catch(function(e){ log("写入失败：" + e.message + "（409/422 多为仓库刚被改过，重试一次）", "l-err"); });
+  });
+
+  // 本地时间戳（toISOString 是 UTC，会差时区，这里按本机时区生成）
+  function p2(n){ return (n < 10 ? "0" : "") + n; }
+  function localStamp(d){
+    return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()) + " " +
+           p2(d.getHours()) + ":" + p2(d.getMinutes()) + ":" + p2(d.getSeconds());
+  }
+  function localDay(d){
+    return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate());
+  }
+
+  // 手机端 r82 的公告弹窗高度固定 380dp（约 13 行正文），超长会把标题和开头挤出屏幕。
+  var POPUP_MAX_LINES = 13;
+  function popupEstimateLines(html){
+    var s = String(html || "")
+      .replace(/<img[^>]*>/gi, "\n[图片]\n")
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<\/(p|div|li|h1|h2|h3)>/gi, "\n")
+      .replace(/<[^>]+>/g, "")
+      .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+    var lines = 0;
+    s.split("\n").forEach(function(l){
+      var t = l.replace(/\s+/g, " ").trim();
+      lines += t ? Math.ceil(t.length / 18) : 1;
+    });
+    return lines;
+  }
+  function refreshFitHint(){
+    var el = document.getElementById("msgFitHint"); if (!el) return;
+    var n = popupEstimateLines($("fMessage").value) + ($("fLevel").value === "normal" ? 0 : 1);
+    el.textContent = "弹窗可见约 " + POPUP_MAX_LINES + " 行：当前约 " + n + " 行" +
+      (n > POPUP_MAX_LINES ? "（超出部分手机上会看不到：改用图片公告，或拆成两条发布）" : "");
+    el.style.color = n > POPUP_MAX_LINES ? "#C62828" : "";
+  }
+
+  $("btnPublish").addEventListener("click", function(){
+    var title = $("fTitle").value.trim();
+    var msg   = $("fMessage").value.trim();
+    if (!title) { log("标题不能为空", "l-err"); $("fTitle").focus(); return; }
+    if (!msg)   { log("正文不能为空", "l-err"); $("fMessage").focus(); return; }
+    if (!$("token").value.trim()) {
+      log("发布需要令牌：左侧令牌框已临时解禁，把令牌粘进去回车即可；或写进 token.txt 后点「重新读取令牌」", "l-err");
+      unlockToken();
+      return;
+    }
+
+    var estLines = popupEstimateLines(msg) + ($("fLevel").value === "normal" ? 0 : 1);
+    if (estLines > POPUP_MAX_LINES) {
+      log("正文约 " + estLines + " 行，超过手机弹窗可见高度（约 " + POPUP_MAX_LINES + " 行）；r82 弹窗不滚动，超出部分在手机上看不到。建议：把正文做成一张图片再插入（图片公告不受行数限制），或拆成两条短公告。", "l-err");
+      if (!window.confirm("正文约 " + estLines + " 行，手机弹窗只能显示约 " + POPUP_MAX_LINES + " 行，超出部分看不到。\n\n确定仍然发布？")) return;
+    }
+
+    var days = parseInt($("fDays").value, 10);
+    var now = new Date();
+    var exp = isNaN(days) || days <= 0 ? null : new Date(now.getTime() + days * 86400000);
+    openPubModal({
+      id: "n" + now.getTime(),
+      title: title,
+      message: msg,
+      level: $("fLevel").value,
+      pinned: $("fPin").value === "1",
+      published_at: localStamp(now),
+      expires_at: exp ? localDay(exp) : null
+    });
+  });
+
+  $("pubCancel").addEventListener("click", closePubModal);
+  $("pubOk").addEventListener("click", function(){
+    if (!pendingItem) return;
+    var item = pendingItem;
+    closePubModal();
+    doPublish(item);
+  });
+  $("pubModal").addEventListener("click", function(e){
+    if (e.target === this) closePubModal();
+  });
+  document.addEventListener("keydown", function(e){
+    if ($("pubModal").hidden) return;
+    if (e.key === "Escape") { e.preventDefault(); closePubModal(); }
+    else if (e.key === "Enter") { e.preventDefault(); $("pubOk").click(); }
+  });
+
+  $("btnClear").addEventListener("click", function(){
+    $("token").value = "";
+    saveCfg();
+    setConn(null, "未连接");
+    log("正在重新读取令牌…", "l-dim");
+    autoLoadToken();
+  });
+
+  // ---- 启动 ----
+  loadCfg();
+  autoLoadToken();
+  loadDraft();
+  syncRepoLink();
+  log("就绪。仓库、分支、文件名已锁定，令牌从 token.txt 自动读取。", "l-dim");
+  if ($("token").value) { setConn(null, "待测试"); }
+
+  fetch("https://api.github.com/zen", { cache: "no-store" })
+    .then(function(r){
+      if (r.ok) log("网络自检通过，可直连 GitHub API", "l-ok");
+      else if (r.status === 403 && $("token").value.trim()) log("网络自检 403：匿名额度已被同出口用尽，但已有令牌，发布不受影响", "l-dim");
+      else log("网络自检：HTTP " + r.status + "（未登录时可能限流，填令牌后可缓解）", "l-err");
+    })
+    .catch(function(e){
+      log("网络自检失败：" + e.message + "（请检查网络或代理）", "l-err");
+    });
+})();
+  // 共享 NFC 上传功能：入口关闭，点击提示「暂未开放」（只读能力保留在 App 侧）
+  (function(){
+    var list = $("nfcList");
+    if (!list || !list.closest) return;
+    var sec = list.closest("section");
+    if (!sec || sec.querySelector(".nfc-off")) return;
+    sec.style.position = "relative";
+    ["nfName","nfUrl","nfPkg","nfNote","btnAddNfc"].forEach(function(id){
+      var el = $(id); if (!el) return;
+      el.setAttribute("disabled","disabled"); el.classList.add("is-off");
+    });
+    var hint = $("nfHint");
+    if (hint) hint.textContent = "共享 NFC：可读取，上传暂未开放";
+    var off = document.createElement("div");
+    off.className = "nfc-off";
+    off.innerHTML = '<strong>共享 NFC：只读模式</strong>' +
+      '<span>该功能仍在调试，管理端入口已关闭。<br>App 里「下载共享 NFC」仍能读取仓库中已有的 nfc.json。</span>';
+    off.addEventListener("click", function(){ toast("共享 NFC 上传暂未开放", true); });
+    sec.appendChild(off);
+  })();
+
+  /* ---- 公告编辑 ---- */
+  var editingId = null;
+  function syncWritePerm(){
+    try {
+      var can = !!($("token") && $("token").value.trim());
+      document.body.classList.toggle("no-write", !can);
+      var b = $("btnPublish"); if (b) b.textContent = editingId ? "保存修改" : "发布公告";
+    } catch(e){}
+  }
+  window.__editNotice = function(btn){
+    try {
+      var nid = btn && btn.getAttribute("data-nid");
+      log("点击编辑，id=" + nid + "，已缓存 " + (window.__lastList ? window.__lastList.length : 0) + " 条", "l-dim");
+      startEdit(nid);
+    } catch(err){ log("打开编辑失败：" + err.message, "l-err"); toast("打开编辑失败：" + err.message, true); }
+  };
+  function startEdit(nid){
+    var list = window.__lastList || [];
+    var n = null;
+    for (var i = 0; i < list.length; i++) { if (list[i].id === nid) { n = list[i]; break; } }
+    if (!n) { toast("未找到这条公告，请先点「读取现有公告」", true); return; }
+    editingId = nid;
+    $("fTitle").value = n.title || "";
+    $("fMessage").value = n.message || "";
+    setSegLevel(n.level || "info");
+    $("fPin").value = n.pinned ? "1" : "0";
+    setPinSw($("fPin").value);
+    if (n.expires_at) {
+      var d = (new Date(n.expires_at.replace(/-/g, "/")) - new Date()) / 86400000;
+      var days = Math.max(1, Math.round(d));
+      if (isFinite(days)) $("fDays").value = String(days);
+    }
+    syncWritePerm();
+    toast("正在编辑：" + (n.title || ""));
+    saveDraft();
+    try { $("fTitle").scrollIntoView({ behavior: "smooth", block: "center" }); } catch(e){}
+  }
+  function exitEdit(){ editingId = null; syncWritePerm(); }
+  document.addEventListener("click", function(e){
+    var t = e.target;
+    if (!t || !t.className || typeof t.className !== "string") return;
+    if (t.className.indexOf("edit-notice") >= 0) {
+      e.preventDefault();
+      try { startEdit(t.getAttribute("data-nid")); }
+      catch(err){ log("打开编辑失败：" + err.message, "l-err"); toast("打开编辑失败：" + err.message, true); }
+    }
+  });
+</script>
+</body>
+</html>
