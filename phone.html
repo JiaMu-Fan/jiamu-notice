@@ -361,6 +361,21 @@
 </style>
 </head>
 <body>
+<div id="gate" style="position:fixed;inset:0;z-index:99999;background:#0F2A4A;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;font-family:sans-serif">
+<div style="font-size:15px;letter-spacing:1px;margin-bottom:14px">请输入访问口令</div>
+<input id="code-input" type="password" inputmode="numeric" placeholder="口令" style="width:210px;padding:13px;border-radius:10px;border:0;text-align:center;font-size:16px;outline:none">
+<button id="code-ok" style="margin-top:14px;padding:11px 30px;border-radius:10px;border:0;background:#2E8BE6;color:#fff;font-size:14.5px">进入</button>
+<div id="code-tip" style="font-size:12px;color:#8FA6C2;margin-top:10px;height:16px"></div></div>
+<script>
+(function(){var C="0511",K="jiamu_gate_ok_v1",g=document.getElementById("gate");
+if(!g)return; if(localStorage.getItem(K)==="1"){g.remove();return;}
+var i=document.getElementById("code-input"),t=document.getElementById("code-tip");
+function ok(){ if(i.value.trim()===C){localStorage.setItem(K,"1");g.remove();} else {t.textContent="口令不正确";i.value="";} }
+document.getElementById("code-ok").onclick=ok;
+i.addEventListener("keydown",function(e){if(e.key==="Enter")ok();});
+})();
+</script>
+
 
 <header class="topbar">
   <div class="brand">
@@ -686,6 +701,7 @@
   // 锁定配置：仓库 / 分支 / 文件名只认这一处，页面输入框只读，改这里才会变
   var CFG_LOCKED = { repo: "JiaMu-Fan/jiamu-notice", branch: "main", file: "notices.json" };
   // 可选：把令牌直接粘在下面引号里，页面就完全自包含，连 token.txt 都不需要
+  var DISABLE_TOKEN_FILE = true;
   var TOKEN_INLINE = "";   // 手机版不内嵌可写令牌
   var READ_TOKEN = "["github_pat_11CPL67LA0jIYasYZy1",
   "pOk_TUrImaUFHhBRrcEKFE4Pm4fXInPodvc3VRgJphjDc1cO7OI2B35o10SDYhc"].join("")";   // 只读令牌：只能读，不能写
