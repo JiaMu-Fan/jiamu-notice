@@ -703,8 +703,7 @@ i.addEventListener("keydown",function(e){if(e.key==="Enter")ok();});
   // 可选：把令牌直接粘在下面引号里，页面就完全自包含，连 token.txt 都不需要
   var DISABLE_TOKEN_FILE = true;
   var TOKEN_INLINE = "";   // 手机版不内嵌可写令牌
-  var READ_TOKEN = "["github_pat_11CPL67LA0jIYasYZy1",
-  "pOk_TUrImaUFHhBRrcEKFE4Pm4fXInPodvc3VRgJphjDc1cO7OI2B35o10SDYhc"].join("")";   // 只读令牌：只能读，不能写
+  var READ_TOKEN = "";   // 只读令牌：已清空（改为同源静态读取，页面内不再内嵌任何令牌）
   function loadCfg(){
     var raw = null;
     try{ raw = localStorage.getItem(LS); }catch(e){}
@@ -919,7 +918,35 @@ i.addEventListener("keydown",function(e){if(e.key==="Enter")ok();});
   });
 
   // ---- 读取 ----
+  // 优先读同源 notices.json（GitHub Pages 上的静态文件：不消耗 API 配额、不需要令牌，
+  // 也不会因为令牌过期而读不到）。同源拿不到时，再回落到 GitHub API。
+  var PAGES_JSON = "https://jiamu-fan.github.io/jiamu-notice/notices.json";
   function fetchFile(){
+    return fetch("notices.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function(r){
+        if (!r.ok) throw new Error("static-" + r.status);
+        return r.text();
+      })
+      .then(function(txt){
+        var d = JSON.parse(txt);
+        if (!d || !d.notices) throw new Error("static-empty");
+        return { sha: "", data: d, from: "static" };
+      })
+      .catch(function(){
+        return fetch(PAGES_JSON + "?t=" + Date.now(), { cache: "no-store" })
+          .then(function(r){
+            if (!r.ok) throw new Error("pages-" + r.status);
+            return r.text();
+          })
+          .then(function(txt){
+            var d = JSON.parse(txt);
+            if (!d || !d.notices) throw new Error("pages-empty");
+            return { sha: "", data: d, from: "pages" };
+          })
+          .catch(function(){ return fetchFileViaApi(); });
+      });
+  }
+  function fetchFileViaApi(){
     var p = parseRepo();
     var url = "https://api.github.com/repos/" + p.owner + "/" + p.repo +
               "/contents/" + encodeURIComponent($("file").value.trim()) +
@@ -929,7 +956,8 @@ i.addEventListener("keydown",function(e){if(e.key==="Enter")ok();});
       if (!r.ok) return r.text().then(function(t){
         var m = "";
         try { m = JSON.parse(t).message || ""; } catch (e) { m = t; }
-        if (/rate limit/i.test(m)) throw new Error("接口限流（匿名 60 次/小时已用尽），填令牌后再试");
+        if (/rate limit/i.test(m)) throw new Error("接口被限流（匿名 60 次/小时），用电脑端打开不受影响");
+        if (r.status === 401) throw new Error("令牌无效或已过期（401）。手机版读公告不需要令牌");
         throw new Error("HTTP " + r.status + (m ? " · " + m.slice(0, 120) : ""));
       });
       return r.json().then(function(j){
@@ -937,7 +965,7 @@ i.addEventListener("keydown",function(e){if(e.key==="Enter")ok();});
         var bytes = new Uint8Array(bin.length);
         for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         var txt = new TextDecoder("utf-8").decode(bytes);
-        return { sha: j.sha, data: JSON.parse(txt) };
+        return { sha: j.sha, data: JSON.parse(txt), from: "api" };
       });
     });
   }
