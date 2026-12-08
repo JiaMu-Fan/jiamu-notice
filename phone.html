@@ -687,8 +687,8 @@
   var CFG_LOCKED = { repo: "JiaMu-Fan/jiamu-notice", branch: "main", file: "notices.json" };
   // 可选：把令牌直接粘在下面引号里，页面就完全自包含，连 token.txt 都不需要
   var TOKEN_INLINE = "";   // 手机版不内嵌可写令牌
-  var READ_TOKEN = ["github_pat_11CPL67LA0jIYasYZy1",
-  "pOk_TUrImaUFHhBRrcEKFE4Pm4fXInPodvc3VRgJphjDc1cO7OI2B35o10SDYhc"].join("");   // 只读令牌：只能读，不能写
+  var READ_TOKEN = "["github_pat_11CPL67LA0jIYasYZy1",
+  "pOk_TUrImaUFHhBRrcEKFE4Pm4fXInPodvc3VRgJphjDc1cO7OI2B35o10SDYhc"].join("")";   // 只读令牌：只能读，不能写
   function loadCfg(){
     var raw = null;
     try{ raw = localStorage.getItem(LS); }catch(e){}
